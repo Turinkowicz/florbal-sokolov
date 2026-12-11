@@ -3316,12 +3316,13 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
       const r=await fetch(`${db}/turnaj/${path}.json?auth=${t}`,{method:'PUT',body:JSON.stringify(obj)});
       if(!r.ok)throw new Error('zápis '+r.status);
     }
-    const liveObj=()=>({shot:C.shot||null,hs:C.hs,as:C.as,h:C.h,a:C.a,per:C.per,rem:Math.round(C.rem),run:!!timer,ts:Date.now(),pen:C.pen,mid:C.mid||''});
+    const DEV=Math.random().toString(36).slice(2);
+    const liveObj=()=>({dev:DEV,shot:C.shot||null,hs:C.hs,as:C.as,h:C.h,a:C.a,per:C.per,rem:Math.round(C.rem),run:!!timer,ts:Date.now(),pen:C.pen,mid:C.mid||''});
     const stateObj=()=>({set:S.set,groups:S.groups,matches:S.matches,playoff:S.playoff,upd:Date.now()});
     let lt=null,st=null,online=false;
     async function pushLive(){try{await put('live',liveObj());setOnl('● online','ok')}catch(e){setOnl('● chyba spojení','err')}}
     async function pushState(){try{await put('state',stateObj());S.upd=Date.now()}catch(e){setOnl('● chyba spojení','err')}}
-    setInterval(()=>{if(online&&timer)pushLive()},3000);
+    setInterval(()=>{if(online&&timer)pushLive()},2000);
     window.onSaved=()=>{
       if(!online)return;
       clearTimeout(lt);lt=setTimeout(pushLive,150);
@@ -3354,10 +3355,10 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
   if(MODE==='view'&&BOARD){document.body.classList.add('tabule');show('timer')}
   if(MODE==='view'&&!BOARD)show('timer');
   setOnl('připojuji…','');
-  let LIVE=null,lastOk=0,arr=0;
+  let LIVE=null,lastOk=0,off=Infinity;
   const nm=m=>({...m,hs:m.hs??null,as:m.as??null});
   async function getLive(){
-    try{const d=await (await fetch(`${db}/turnaj/live.json`)).json();if(d){if(!LIVE||d.ts!==LIVE.ts||d.rem!==LIVE.rem||d.run!==LIVE.run||d.hs!==LIVE.hs||d.as!==LIVE.as){LIVE=d;arr=Date.now()}lastOk=Date.now()}setOnl(d?'● živě':'čeká na rozhodčího',d?'ok':'')}
+    try{const d=await (await fetch(`${db}/turnaj/live.json`)).json();if(d){const now=Date.now();if(!LIVE||d.dev!==LIVE.dev)off=Infinity;if(!LIVE||d.ts!==LIVE.ts)off=Math.min(off,now-d.ts);LIVE=d;lastOk=now}setOnl(d?'● živě':'čeká na rozhodčího',d?'ok':'')}
     catch(e){setOnl('● bez spojení','err')}
   }
   async function getState(){
@@ -3369,7 +3370,7 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
   }
   function tick(){
     if(!LIVE)return;
-    const dt=LIVE.run?Math.max(0,Date.now()-arr):0;
+    const dt=LIVE.run&&isFinite(off)?Math.max(0,Date.now()-LIVE.ts-off):0;
     C.shot=LIVE.shot||null;C.hs=LIVE.hs|0;C.as=LIVE.as|0;C.h=LIVE.h||'';C.a=LIVE.a||'';C.per=LIVE.per||1;C.rem=Math.max(0,(LIVE.rem||0)-dt);
     C.pen=(LIVE.pen||[]).map(p=>({...p,rem:p.rem-dt})).filter(p=>p.rem>0);
     if(document.activeElement!==$('#nameH'))$('#nameH').value=C.h;
@@ -3385,7 +3386,7 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
   }
   getLive();getState();
   setInterval(tick,100);
-  setInterval(getLive,3000);setInterval(getState,10000);
+  setInterval(getLive,2000);setInterval(getState,10000);
   try{ // okamžité změny přes SSE, polling je záloha
     for(const [path,fn] of [['live',getLive],['state',getState]]){
       const es=new EventSource(`${db}/turnaj/${path}.json`);
