@@ -275,6 +275,24 @@ body.tabule #sidePanel,body.m-view #sidePanel,body.m-overlay #sidePanel{display:
 .sc2 .row{margin:8px 0 0}.sc2 .row .btn{flex:1;padding:12px 6px;font-size:16px}
 #prList .pr{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;margin:3px 4px 0 0}
 #prList .pr button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px}
+
+/* přehled mezi zápasy ve streamu */
+#oil{display:none}
+body.m-overlay #oil.on{display:block;position:fixed;left:50%;top:46%;transform:translate(-50%,-50%);width:min(1480px,88vw);background:rgba(20,17,18,.94);border:3px solid #403b3c;border-bottom:8px solid #d90f23;border-radius:22px;padding:2.2vh 2.4vw;color:#fff;font-family:system-ui,sans-serif;box-shadow:0 20px 60px rgba(0,0,0,.6)}
+#oil .hd{font-size:clamp(14px,1.9vh,26px);letter-spacing:.2em;text-transform:uppercase;color:#ff3040;font-weight:800;margin-bottom:1vh}
+#oil .grid{display:grid;grid-template-columns:1.15fr 1fr;gap:2.4vw}
+#oil .nx{font-size:clamp(26px,5.4vh,70px);font-weight:900;line-height:1.1;text-transform:uppercase}
+#oil .nx small{display:block;font-size:.42em;font-weight:700;color:#c8c7c7;margin-top:.5vh;letter-spacing:.04em}
+#oil .nx .cd{color:#ff3040}
+#oil h4{margin:2.2vh 0 .8vh;font-size:clamp(13px,1.9vh,24px);letter-spacing:.16em;text-transform:uppercase;color:#a7a5a5}
+#oil .rs{display:flex;justify-content:space-between;gap:12px;font-size:clamp(16px,2.9vh,36px);font-weight:700;padding:.5vh 0;border-bottom:1px solid #403b3c}
+#oil .rs b{font-variant-numeric:tabular-nums;color:#fff}
+#oil table{width:100%;border-collapse:collapse;font-size:clamp(14px,2.5vh,32px);margin-bottom:1.4vh}
+#oil th{color:#a7a5a5;font-size:.6em;text-align:right;text-transform:uppercase;padding:.3vh .4vw}
+#oil th:first-child,#oil td:first-child{text-align:left}
+#oil td{padding:.4vh .4vw;text-align:right;border-top:1px solid #403b3c;font-variant-numeric:tabular-nums}
+#oil td.t{text-align:left;font-weight:700;text-transform:uppercase;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;max-width:20vw}
+#oil .oth{margin-top:1.4vh;font-size:clamp(14px,2.4vh,30px);color:#c8c7c7}
 </style>
 </head>
 <body>
@@ -296,6 +314,7 @@ body.tabule #sidePanel,body.m-view #sidePanel,body.m-overlay #sidePanel{display:
 <aside id="sidePanel"><div class="sph"><b>Hřiště</b><button class="btn sm" id="sideX">✕</button></div><div id="sideBody"></div></aside>
 <div id="qrFull" hidden><div class="qf"><div class="qh">FLORBAL SOKOLOV</div><h1>Živé výsledky turnaje</h1><div id="qrBig2"></div><p>Naskenuj telefonem</p><code id="qrUrl"></code><div class="noprint"><button class="btn" id="qrPrint">Tisk</button> <button class="btn primary" id="qrClose">Zavřít</button></div></div></div>
 <div id="oshot"></div>
+<div id="oil"></div>
 <div id="ovl"><div class="t" id="oH"></div><div><div class="s" id="oSH"></div><div class="pn" id="oPH"></div></div><div class="m"><small id="oP"></small><b id="oT"></b></div><div><div class="s" id="oSA"></div><div class="pn" id="oPA"></div></div><div class="t" id="oA"></div></div>
 <main>
 <section class="view on" id="v-timer">
@@ -304,6 +323,7 @@ body.tabule #sidePanel,body.m-view #sidePanel,body.m-overlay #sidePanel{display:
     <div class="pick">
       <select id="matchSel"></select>
       <select id="catSel" title="Kategorie a pravidla"></select>
+      <button class="btn" id="ilBtn" title="Přehled ve streamu mezi zápasy: automaticky / vždy / nikdy">📺 Přehled: auto</button>
       <button class="btn" id="tabBtn" title="Velká tabule bez ovládání (návrat: klik na tabuli)">Režim tabule</button>
     </div>
     <div class="next" id="nextBox"></div>
@@ -2968,6 +2988,31 @@ document.addEventListener('click',e=>{
 });
 $('#sideBtn').onclick=()=>$('#sidePanel').classList.toggle('on');
 $('#sideX').onclick=()=>$('#sidePanel').classList.remove('on');
+/* přehled mezi zápasy (OBS překryv) */
+let ilKey='';
+function ilPre(c){return !c.run&&c.per===1&&c.hs===0&&c.as===0&&Math.round(c.rem)>=perLen(1)-1000}
+function renderInterlude(mode){
+  const box=$('#oil');if(!box)return;
+  const on=mode==='on'||(mode!=='off'&&ilPre(C));
+  if(!on){if(ilKey!==''){ilKey='';box.className='';box.innerHTML=''}return}
+  const d=new Date(),nowM=d.getHours()*60+d.getMinutes();
+  const used=usedMids(),cm=findMatch(C.mid);
+  const nx=cm&&cm.hs==null?cm:[...S.matches,...S.playoff].find(x=>x.hs==null&&!used.has(x.id));
+  let nh='';
+  if(nx){
+    const [h,a]=cm===nx?[C.h,C.a]:mTeams(nx),t=toMin(nx.t),diff=t==null?null:t-nowM;
+    const cd=diff==null?'':diff>0?`za ${diff} min`:'začíná brzy';
+    nh=`<div class="hd">Příští zápas${nCourts()===2?' · hřiště '+(ci+1):''}</div><div class="nx">${esc(h)}<br>${esc(a)}<small>${nx.t?esc(nx.t)+' · ':''}${isPo(nx)?poLabel(nx.r):esc(S.groups[nx.g].name)}${cd?` · <span class="cd">${cd}</span>`:''}</small></div>`;
+  }else nh='<div class="hd">Turnaj</div><div class="nx">Všechny zápasy odehrány<small>Děkujeme za účast</small></div>';
+  const done=ovSorted().filter(m=>m.hs!=null).slice(-4).reverse();
+  const rs=done.length?'<h4>Poslední výsledky</h4>'+done.map(m=>{const [h,a]=mTeams(m);return `<div class="rs"><span>${esc(h)} – ${esc(a)}</span><b>${m.hs}:${m.as}</b></div>`}).join(''):'';
+  let oth='';
+  if(nCourts()===2){const o=K()[1-ci];if(o&&!ilPre(o)&&o.mid)oth=`<div class="oth">Hřiště ${2-ci}: ${esc(o.h)} <b>${o.hs}:${o.as}</b> ${esc(o.a)} · ${fmt(o.rem)}</div>`}
+  const tb=['A','B'].map(g=>`<table><thead><tr><th>${esc(S.groups[g].name)}</th><th>Z</th><th>Skóre</th><th>B</th></tr></thead><tbody>${standings(g).slice(0,4).map((x,i)=>`<tr><td class="t">${i+1}. ${esc(x.name)}</td><td>${x.z}</td><td>${x.gf}:${x.ga}</td><td><b>${x.b}</b></td></tr>`).join('')}</tbody></table>`).join('');
+  const html=`<div class="grid"><div>${nh}${rs}${oth}</div><div><div class="hd">Tabulky</div>${tb}</div></div>`;
+  if(html!==ilKey){ilKey=html;box.innerHTML=html}
+  box.className='on';
+}
 function renderCourts(){
   const bar=$('#courtBar');if(!bar)return;
   const two=nCourts()===2;bar.hidden=!two;document.body.classList.toggle('two',two);
@@ -3251,6 +3296,10 @@ function newGame(keepNames){
 }
 $('#newG').onclick=()=>newGame(false);
 /* tabule */
+const IL=[['auto','📺 Přehled: auto'],['on','📺 Přehled: zapnutý'],['off','📺 Přehled: vypnutý']];
+function renderIl(){const b=$('#ilBtn');if(b)b.textContent=(IL.find(x=>x[0]===(S.il||'auto'))||IL[0])[1]}
+$('#ilBtn').onclick=()=>{if(standby)return;const i=IL.findIndex(x=>x[0]===(S.il||'auto'));S.il=IL[(i+1)%3][0];save();renderIl()};
+renderIl();
 $('#tabBtn').onclick=()=>document.body.classList.add('tabule');
 $('#board').addEventListener('click',e=>{
   if(MODE==='control'&&document.body.classList.contains('tabule')&&e.target.id!=='time')document.body.classList.remove('tabule');
@@ -3609,6 +3658,7 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
       $('#oP').textContent=perName(C.per);$('#oT').textContent=fmt(C.rem);
       const pn=side=>C.pen.filter(p=>p.side===side).map(p=>(p.num!==''?'#'+p.num+' ':'')+fmt(p.rem)).join(' · ');
       $('#oPH').textContent=pn('h');$('#oPA').textContent=pn('a');
+      renderInterlude(LIVE.il||'auto');
     }
   }
   /* ---------- ovládání (zapisuje) ---------- */
@@ -3658,7 +3708,7 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
     let WHO='';try{WHO=localStorage.getItem('florbal-who')||''}catch(e){}
     const lo=(c,i)=>({shot:c.shot||null,hs:c.hs,as:c.as,h:c.h,a:c.a,per:c.per,rem:Math.round(c.rem),run:!!TMR[i],pen:c.pen,mid:c.mid||''});
     const liveObj=()=>{const n=nCourts(),k=K().slice(0,n),sel=Math.min(S.stream|0,n-1);
-      return {dev:DEV,who:WHO||'Rozhodčí',ts:Date.now(),sel,courts:k.map(lo),...lo(k[sel],sel)}};
+      return {dev:DEV,who:WHO||'Rozhodčí',ts:Date.now(),sel,il:S.il||'auto',courts:k.map(lo),...lo(k[sel],sel)}};
     const stateObj=()=>({set:S.set,groups:S.groups,matches:S.matches,playoff:S.playoff,upd:Date.now()});
     let lt=null,st=null,online=false;
     async function pushLive(){try{await put('live',liveObj());setOnl('● online','ok')}catch(e){setOnl('● chyba spojení','err')}}
