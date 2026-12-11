@@ -1,0 +1,21 @@
+{
+  "name": "Florbal Sokolov – časomíra a tabulky",
+  "short_name": "Florbal",
+  "description": "Časomíra, výsledky a tabulky turnaje Florbal Sokolov",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "orientation": "any",
+  "background_color": "#141112",
+  "theme_color": "#231F20",
+  "lang": "cs",
+  "icons": [
+    {"src": "icon-192.png", "sizes": "192x192", "type": "image/png"},
+    {"src": "icon-512.png", "sizes": "512x512", "type": "image/png"},
+    {"src": "icon-maskable-512.png", "sizes": "512x512", "type": "image/png", "purpose": "maskable"}
+  ],
+  "shortcuts": [
+    {"name": "Přehled pro diváky", "url": "./?mode=view"},
+    {"name": "Velká tabule", "url": "./?mode=view&board=1"}
+  ]
+}

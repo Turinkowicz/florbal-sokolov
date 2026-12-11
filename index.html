@@ -3,6 +3,13 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest" id="mfLink">
+<meta name="theme-color" content="#231F20">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Florbal">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <title>Florbal – časomíra a tabulky</title>
 <script src="config.js"></script>
 <meta name="claude:search" content="Aplikace pro florbalový turnaj: časomíra s třetinami, tabule se skóre a výsledkové tabulky pro dvě skupiny (A a B) s rozpisem zápasů. Dá se upravit názvy týmů, délka třetin a body za výhru. Tmavý vzhled jako sportovní scoreboard.">
@@ -261,6 +268,7 @@ body.tabule .courtbar,body.m-view .courtbar,body.m-overlay .courtbar{display:non
     <button data-v="guide">Průvodce</button>
     <button data-v="setup">Nastavení</button>
   </nav>
+  <button class="btn sm" id="instBtn" hidden>📲 Na plochu</button>
   <span class="onl" id="onl"></span>
 </header>
 <div id="sbBar"><span id="sbTxt"></span><button class="btn sm primary" id="sbTake">Převzít ovládání</button></div>
@@ -3672,6 +3680,35 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
       es.addEventListener('put',fn);es.addEventListener('patch',fn);
     }
   }catch(e){}
+})();
+</script>
+<script>
+/* ---------- webová aplikace na plochu (PWA) ---------- */
+(function(){
+  const http=location.protocol.indexOf('http')===0;
+  const btn=document.getElementById('instBtn');
+  const standalone=matchMedia('(display-mode: standalone)').matches||navigator.standalone;
+  if(!http||standalone)return;
+  // divák / překryv: ikona na ploše otevře přesně tento odkaz
+  if(MODE!=='control'){
+    try{
+      const u=n=>new URL(n,location.href).href;
+      const mf={name:MODE==='overlay'?'Florbal – překryv':'Florbal Sokolov – živě',short_name:'Florbal živě',start_url:location.href,scope:u('./'),display:'standalone',background_color:'#141112',theme_color:'#231F20',lang:'cs',
+        icons:[{src:u('icon-192.png'),sizes:'192x192',type:'image/png'},{src:u('icon-512.png'),sizes:'512x512',type:'image/png'},{src:u('icon-maskable-512.png'),sizes:'512x512',type:'image/png',purpose:'maskable'}]};
+      document.getElementById('mfLink').href=URL.createObjectURL(new Blob([JSON.stringify(mf)],{type:'application/manifest+json'}));
+    }catch(e){}
+  }
+  if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js').catch(()=>{});
+  if(MODE==='overlay')return;
+  let dp=null;
+  window.addEventListener('beforeinstallprompt',e=>{e.preventDefault();dp=e;btn.hidden=false});
+  window.addEventListener('appinstalled',()=>{btn.hidden=true;dp=null});
+  const ios=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+  if(ios)btn.hidden=false;
+  btn.onclick=async()=>{
+    if(dp){dp.prompt();try{await dp.userChoice}catch(e){}dp=null;btn.hidden=true;return}
+    alert(ios?'Na iPhonu / iPadu: v Safari klepni na tlačítko Sdílet (čtvereček se šipkou) → „Přidat na plochu“.':'V nabídce prohlížeče (⋮) zvol „Nainstalovat aplikaci“ nebo „Přidat na plochu“.');
+  };
 })();
 </script>
 </body>
