@@ -3671,6 +3671,21 @@ $('#urlGo').onclick=async()=>{
   if(!/^https?:\/\//i.test(u))u='https://'+u;
   const m=$('#pdfMsg');m.textContent='Stahuji…';
   try{
+    const fm=/fis\.ceskyflorbal\.cz\/.*[?&](?:tournamentId|reportId)=(\d+)/i.exec(u);
+    if(fm){ // Florbalový informační systém – rozpis se načítá samostatným dotazem
+      const {buf,proxy}=await fetchUrlBuf('https://fis.ceskyflorbal.cz/index.php?request=TournamentReport::renderTournamentMatchesFormDisplayOnly&ajax=1&reportId='+fm[1]);
+      const d=new DOMParser().parseFromString(new TextDecoder('utf-8').decode(buf),'text/html');
+      const rows={};
+      d.querySelectorAll('div[id]').forEach(e=>{const x=/^(\d+)_(datum|cas|nazev_druzstvo_domaci|nazev_druzstvo_hoste)$/.exec(e.id);if(x)(rows[x[1]]??={})[x[2]]=e.textContent.trim()});
+      const L=Object.values(rows).filter(r=>r.cas&&r.nazev_druzstvo_domaci&&r.nazev_druzstvo_hoste);
+      if(!L.length)throw new Error('fis');
+      const dt=L.find(r=>r.datum);
+      const txt=(dt?dt.datum+'\n':'')+L.map(r=>/^[AB]\d$/i.test(r.nazev_druzstvo_domaci)&&/^[AB]\d$/i.test(r.nazev_druzstvo_hoste)?r.cas:r.cas+' '+r.nazev_druzstvo_domaci+' | '+r.nazev_druzstvo_hoste).join('\n');
+      $('#pasteTxt').value=txt;
+      showParsed(parseSchedule(txt),'z FIS');
+      if(proxy)m.textContent+=' (stáženo přes veřejný proxy)';
+      return;
+    }
     const {buf,proxy,ct}=await fetchUrlBuf(u);
     const isPdf=new TextDecoder().decode(buf.slice(0,5))==='%PDF-'||/pdf/i.test(ct);
     const txt=isPdf?await pdfText(buf):htmlToText(new TextDecoder('utf-8').decode(buf));
