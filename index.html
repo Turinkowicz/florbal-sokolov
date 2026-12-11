@@ -89,7 +89,7 @@ body.m-overlay #oshot:not(:empty){display:block;position:fixed;left:16px;bottom:
 body.m-overlay{background:transparent}
 body.m-overlay header,body.m-overlay main{display:none}
 body.m-overlay #ovl{display:flex;position:fixed;left:16px;bottom:16px;align-items:center;gap:14px;background:rgba(20,17,18,.92);border:2px solid #403b3c;border-bottom:5px solid #d90f23;border-radius:14px;padding:8px 18px;color:#fff;font:700 30px system-ui,sans-serif;white-space:nowrap}
-#ovl .t{text-transform:uppercase;max-width:300px;overflow:hidden;text-overflow:ellipsis}
+#ovl .t{text-transform:uppercase;max-width:430px;overflow:hidden;text-overflow:ellipsis}
 #ovl .s{font:800 44px "Courier New",monospace;color:#ffffff;min-width:36px;text-align:center}
 #ovl .m{text-align:center;line-height:1.05}
 #ovl .m small{display:block;font:700 13px system-ui;color:#a7a5a5;letter-spacing:2px;text-transform:uppercase}
@@ -2901,7 +2901,21 @@ function renderIce(){
   const h=PL()-Math.min(nPen('h'),2),a=PL()-Math.min(nPen('a'),2);
   $('#onIce').textContent=(nPen('h')||nPen('a'))?`${Math.max(h,1)} na ${Math.max(a,1)}`:'';
 }
-function renderClock(){renderPens();renderIce();renderShot();
+/* dlouhé názvy týmů: zmenší se písmo, aby se vešly */
+let fitKey='';
+function fitEl(el,min){
+  if(!el||!el.clientWidth)return false;
+  el.style.fontSize='';let f=parseFloat(getComputedStyle(el).fontSize);
+  while(el.scrollWidth>el.clientWidth+1&&f>min){f-=1;el.style.fontSize=f+'px'}
+  return true;
+}
+function fitNames(){
+  const k=[C.h,C.a,innerWidth,innerHeight,document.body.className].join('|');if(k===fitKey)return;
+  const a=fitEl($('#nameH'),12),b=fitEl($('#nameA'),12),c=fitEl($('#oH'),14),d=fitEl($('#oA'),14);
+  if(a||b||c||d)fitKey=k;
+}
+addEventListener('resize',()=>{fitKey='';fitNames()});
+function renderClock(){renderPens();renderIce();renderShot();fitNames();
   $('#time').textContent=fmt(C.rem);
   $('#time').classList.toggle('low',C.rem<=60000&&C.rem>0||C.rem===0);
   $('#per').textContent=perName(C.per);
