@@ -204,6 +204,37 @@ body.tabule main{padding:6px}
 #pdfFile{max-width:100%}
 #poRows input{width:70px!important}
 }
+
+/* přehled pro diváky */
+#v-over{max-width:760px;margin:0 auto}
+.ovnow{background:var(--panel);border:1px solid var(--line);border-bottom:4px solid var(--accentbg);border-radius:14px;padding:14px;text-align:center;margin-bottom:12px}
+.ovnow .st{font-size:13px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}.ovnow .st.live{color:var(--accent);font-weight:700}
+.ovnow .sc{display:flex;align-items:center;justify-content:center;gap:12px;font-size:20px;font-weight:700;margin:6px 0;flex-wrap:wrap}
+.ovnow .sc b{font-size:44px;font-variant-numeric:tabular-nums;min-width:96px;line-height:1}
+.ovnow .tm{font-size:30px;font-weight:800;font-variant-numeric:tabular-nums}
+.ovnow .pn{font-size:14px;color:var(--mute);margin-top:4px}.ovnow .sh{color:var(--accent);font-weight:800;margin-top:4px}
+#v-over .card{margin-bottom:12px}
+.ovnext{margin-top:6px;color:var(--mute)}.ovnext b{color:var(--accent)}.ovnext b.late{color:var(--red)}
+.chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
+.chips button{background:var(--panel2);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
+.chips button.on{background:var(--accentbg);border-color:var(--accentbg);color:#fff}
+.ovrow{display:grid;grid-template-columns:58px 1fr auto 1fr;gap:8px;align-items:center;padding:9px 6px;border-bottom:1px solid var(--line)}
+.ovrow:last-child{border-bottom:0}
+.ovrow .tm{font-weight:700;font-variant-numeric:tabular-nums}.ovrow .tm small{display:block;font-weight:400;color:var(--mute);font-size:11px}
+.ovrow .h{text-align:right}.ovrow .res{font-weight:800;min-width:58px;text-align:center;font-variant-numeric:tabular-nums}
+.ovrow .res small{display:block;color:var(--accent);font-size:11px;font-weight:700}
+.ovrow.fav{background:rgba(255,48,64,.13)}.ovrow.live{outline:2px solid var(--accentbg);border-radius:8px}
+.ovrow.done .res{color:var(--text)}.ovrow:not(.done):not(.live) .res{color:var(--mute)}
+@media(max-width:600px){.ovrow{grid-template-columns:46px 1fr auto 1fr;gap:5px;font-size:14px}.ovnow .sc b{font-size:38px}}
+/* automatický přechod mezi zápasy */
+#autoBox:not(:empty){display:flex;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:var(--panel2);border:1px solid var(--accentbg);border-radius:10px;padding:8px 12px;margin:0 0 12px;font-size:15px}
+body.tabule #autoBox{display:none!important}
+/* více rozhodčích: sledování */
+#sbBar{display:none}
+body.standby #sbBar{display:flex;position:sticky;top:0;z-index:80;gap:10px;align-items:center;justify-content:center;flex-wrap:wrap;background:#7a1520;color:#fff;padding:8px 12px;font-weight:600;font-size:15px}
+body.standby .pick,body.standby .ctrl,body.standby .gbtn,body.standby .pbtn,body.standby .timeout,body.standby .pen button,body.standby #nextBox,body.standby .shotbar button,body.standby .mrow .pl,body.standby #autoBox{display:none!important}
+body.standby .team input.name,body.standby .time,body.standby .mrow input{pointer-events:none}
+#refOut{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;overflow:auto;user-select:all;white-space:pre-wrap}
 </style>
 </head>
 <body>
@@ -211,6 +242,7 @@ body.tabule main{padding:6px}
   <h1><img class="logo" alt="" src="data:image/png;base64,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"> FLORBAL SOKOLOV · časomíra a tabulky</h1>
   <nav id="nav">
     <button data-v="timer" class="on">Časomíra</button>
+    <button data-v="over">Přehled</button>
     <button data-v="tables">Tabulky A / B</button>
     <button data-v="sched">Rozpis</button>
     <button data-v="guide">Průvodce</button>
@@ -218,6 +250,7 @@ body.tabule main{padding:6px}
   </nav>
   <span class="onl" id="onl"></span>
 </header>
+<div id="sbBar"><span id="sbTxt"></span><button class="btn sm primary" id="sbTake">Převzít ovládání</button></div>
 <div id="qrFull" hidden><div class="qf"><div class="qh">FLORBAL SOKOLOV</div><h1>Živé výsledky turnaje</h1><div id="qrBig2"></div><p>Naskenuj telefonem</p><code id="qrUrl"></code><div class="noprint"><button class="btn" id="qrPrint">Tisk</button> <button class="btn primary" id="qrClose">Zavřít</button></div></div></div>
 <div id="oshot"></div>
 <div id="ovl"><div class="t" id="oH"></div><div><div class="s" id="oSH"></div><div class="pn" id="oPH"></div></div><div class="m"><small id="oP"></small><b id="oT"></b></div><div><div class="s" id="oSA"></div><div class="pn" id="oPA"></div></div><div class="t" id="oA"></div></div>
@@ -230,6 +263,7 @@ body.tabule main{padding:6px}
       <button class="btn" id="tabBtn" title="Velká tabule bez ovládání (návrat: klik na tabuli)">Režim tabule</button>
     </div>
     <div class="next" id="nextBox"></div>
+    <div id="autoBox"></div>
     <div class="score">
       <div class="team">
         <input class="name" id="nameH">
@@ -272,6 +306,12 @@ body.tabule main{padding:6px}
     </div>
     <p class="hint" style="text-align:center">Mezerník = start/stop. Klik na čas = ruční úprava. Gól soupeře ukončí 2min trest (u 2+2 první dvě minuty); tresty běží jen při běžícím čase.</p>
   </div>
+</section>
+
+<section class="view" id="v-over">
+  <div id="ovNow"></div>
+  <div class="card"><div class="row"><label>Můj tým</label><select id="favSel"></select></div><div id="ovFav"></div></div>
+  <div class="card"><div class="chips" id="ovChips"><button data-f="all" class="on">Vše</button><button data-f="next">Nadcházející</button><button data-f="done">Odehrané</button><button data-f="fav">Můj tým</button></div><div id="ovList"></div></div>
 </section>
 
 <section class="view" id="v-tables"><div class="groups" id="groups"></div></section>
@@ -321,6 +361,7 @@ body.tabule main{padding:6px}
       <div class="row"><label>Místo vyloučení</label><label style="min-width:0"><input type="checkbox" id="sShot" style="width:auto"> nájezd (např. starší elévové)</label></div>
       <p class="hint">Přednastavení kategorií je nahoře na časomíře. Hrací časy jsou orientační, vždy je ověř v propozicích konkrétní soutěže.</p>
       <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
+      <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
       <div class="row"><label>Při shodě bodů</label><label style="min-width:0"><input type="checkbox" id="sH2h" style="width:auto"> rozhodují vzájemné zápasy</label></div>
       <div class="row"><label>Každý s každým</label><label style="min-width:0"><input type="checkbox" id="sDouble" style="width:auto"> hrát dvakrát (doma/venku)</label></div>
     </div>
@@ -339,7 +380,14 @@ body.tabule main{padding:6px}
         <p class="hint">Přihlášení rozhodčího (účet z Firebase). Po přihlášení se časomíra a výsledky průběžně odesílají všem divákům.</p>
         <div class="row"><input class="tn" id="olEmail" type="email" placeholder="e-mail"><input class="tn" id="olPass" type="password" placeholder="heslo"><button class="btn primary" id="olLogin">Přihlásit</button><button class="btn" id="olOut" hidden>Odhlásit</button></div>
         <div class="row"><button class="btn sm" id="olPush">Poslat vše do cloudu</button><button class="btn sm" id="olPull">Načíst stav z cloudu</button></div>
+        <div class="row"><label>Jméno rozhodčího</label><input class="tn" id="olName" placeholder="např. Hřiště 1 – Petr"></div>
+        <p class="hint">Jméno uvidí ostatní rozhodčí, když ovládáš časomíru. Když se přihlásí další rozhodčí, přejde tvé zařízení do režimu sledování a ovládání může převzít tlačítkem nahoře.</p>
         <div id="olMsg" class="hint"></div>
+        <h3>Více rozhodčích</h3>
+        <p class="hint">Každý rozhodčí má vlastní účet (Firebase → Authentication → Users → Add user). Sem napiš jejich e-maily a aplikace vytvoří pravidla, která vložíš do Firebase → Realtime Database → Rules → Publish. E-maily se neukládají do cloudu.</p>
+        <textarea class="tn" id="refMails" rows="3" placeholder="e-mail rozhodčího, jeden na řádek" style="width:100%"></textarea>
+        <div class="row"><button class="btn sm" id="refRules">Vytvořit pravidla a zkopírovat</button></div>
+        <pre id="refOut" hidden></pre>
         <h3>Odkazy</h3>
         <div class="row"><label>Diváci (telefon)</label><input class="tn" id="lkView" readonly></div>
         <div class="row"><label>Velká tabule (TV)</label><input class="tn" id="lkBoard" readonly></div>
@@ -2792,6 +2840,7 @@ function renderTables(){
       <div class="a">${esc(a)}</div>
       <button class="pl" data-play="${m.id}">▶ na tabuli</button></div>`}).join('')}</div>`;
   $('#groups').innerHTML=html;
+  renderOver();
 }
 $('#groups').addEventListener('change',e=>{
   const row=e.target.closest('.mrow');if(!row)return;
@@ -2806,7 +2855,7 @@ $('#groups').addEventListener('click',e=>{
 });
 
 /* ---------- časomíra ---------- */
-const C=S.cur;C.pen=C.pen||[];let timer=null,last=0,toTimer=null;
+const C=S.cur;C.pen=C.pen||[];let timer=null,last=0,toTimer=null,standby=false,autoT=null;
 const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const perLen=p=>(p>S.set.periods?S.set.ot:S.set.len)*60000;
 const perName=p=>p>S.set.periods?(p-S.set.periods>1?`Prodloužení ${p-S.set.periods}`:'Prodloužení'):`${p}. třetina`;
@@ -2859,6 +2908,7 @@ function renderClock(){renderPens();renderIce();renderShot();
   $('#gH').textContent=C.hs;$('#gA').textContent=C.as;
   $('#startBtn').textContent=timer?'⏸ Stop':'▶ Start';
   $('#startBtn').className='btn '+(timer?'red':'primary');
+  renderOverNow();
 }
 let AC=null;
 function audioOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -2880,15 +2930,16 @@ function beep(kind){
 }
 function stop(){clearInterval(timer);timer=null;save();renderClock()}
 function start(){
-  if(MODE!=='control')return;
+  if(MODE!=='control'||standby)return;
   audioOn();
   if(timer)return stop();
   if(C.rem<=0)return;
+  cancelAuto();
   last=performance.now();
   timer=setInterval(()=>{
     const n=performance.now(),d=n-last;C.rem-=d;last=n;
     C.pen.forEach(p=>p.rem-=d);C.pen=C.pen.filter(p=>p.rem>0);
-    if(C.rem<=0){C.rem=0;stop();beep();}
+    if(C.rem<=0){C.rem=0;stop();beep();checkAuto();}
     renderClock();
   },100);
   save();renderClock();
@@ -2934,6 +2985,60 @@ function shiftTimes(d){
 }
 document.addEventListener('click',e=>{const d=e.target.dataset.shift;if(d!=null&&d!=='0')shiftTimes(+d)});
 setInterval(renderNext,15000);
+
+/* ---------- přehled (pro diváky) ---------- */
+let favId='',ovFilter='all';try{favId=localStorage.getItem('florbal-fav')||''}catch(e){}
+const allTeams=()=>['A','B'].flatMap(g=>S.groups[g].teams.map(t=>({...t,g})));
+const mTeams=m=>isPo(m)?poNames(m):[tName(m.g,m.h),tName(m.g,m.a)];
+const liveKnown=()=>MODE==='control'||!!window.LIVEOK;
+function ovSorted(){
+  return [...S.matches,...S.playoff].map((m,i)=>({m,i})).sort((x,y)=>{
+    const a=toMin(x.m.t),b=toMin(y.m.t);
+    if(a!=null&&b!=null&&a!==b)return a-b;return x.i-y.i}).map(x=>x.m);
+}
+function renderOverNow(){
+  const box=$('#ovNow');if(!box||!$('#v-over').classList.contains('on'))return;
+  if(!liveKnown()){box.innerHTML='<div class="ovnow"><div class="st">Čekám na začátek přenosu…</div></div>';return}
+  const pn=side=>C.pen.filter(p=>p.side===side).map(p=>(p.num!==''?'#'+p.num+' ':'')+fmt(p.rem)).join(' · ');
+  const pens=[pn('h')?esc(C.h)+': '+pn('h'):'',pn('a')?esc(C.a)+': '+pn('a'):''].filter(Boolean).join(' &nbsp;|&nbsp; ');
+  box.innerHTML=`<div class="ovnow"><div class="st live">● Živě · ${esc(perName(C.per))}</div>
+    <div class="sc"><span>${esc(C.h)}</span><b>${C.hs}:${C.as}</b><span>${esc(C.a)}</span></div>
+    <div class="tm">${fmt(C.rem)}</div>
+    ${C.shot?`<div class="sh">⚑ NÁJEZD · ${esc(C.shot.side==='h'?C.h:C.a)}${C.shot.num?' #'+esc(C.shot.num):''}</div>`:''}
+    ${pens?`<div class="pn">Vyloučení: ${pens}</div>`:''}</div>`;
+}
+function renderOver(){
+  const sel=$('#favSel');if(!sel)return;
+  const teams=allTeams(),sig=teams.map(t=>t.id+'|'+t.name).join('~')+'|'+favId;
+  if(sel.dataset.sig!==sig){
+    sel.innerHTML='<option value="">– nevybráno –</option>'+['A','B'].map(g=>`<optgroup label="${esc(S.groups[g].name)}">${S.groups[g].teams.map(t=>`<option value="${t.id}">${esc(t.name)}</option>`).join('')}</optgroup>`).join('');
+    sel.value=teams.some(t=>t.id===favId)?favId:'';sel.dataset.sig=sig;
+  }
+  const fav=teams.find(t=>t.id===favId),favName=fav&&fav.name;
+  const ms=ovSorted(),d=new Date(),nowM=d.getHours()*60+d.getMinutes();
+  const involves=m=>!!favName&&mTeams(m).includes(favName);
+  let fh='';
+  if(fav){
+    const st=standings(fav.g),i=st.findIndex(x=>x.id===fav.id),x=st[i];
+    fh=`<div><b>${esc(fav.name)}</b> · ${esc(S.groups[fav.g].name)}: <b>${i+1}. místo</b> · ${x.b} b · skóre ${x.gf}:${x.ga} · odehráno ${x.z}</div>`;
+    const nx=ms.find(m=>m.hs==null&&involves(m));
+    if(nx){
+      const t=toMin(nx.t),diff=t==null?null:t-nowM,[h,a]=mTeams(nx),isLive=liveKnown()&&nx.id===C.mid;
+      fh+=`<div class="ovnext">${isLive?'<b>Právě se hraje:</b>':'Další zápas:'} ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(h)} – ${esc(a)}${isLive||diff==null?'':diff>=0?` · <b>za ${diff} min</b>`:` · <b class="late">mělo začít před ${-diff} min</b>`}</div>`;
+    }else fh+='<div class="ovnext">Všechny zápasy týmu jsou odehrané 🎉</div>';
+  }else fh='<p class="hint">Vyber svůj tým – ukážeme jeho další zápas a zvýrazníme ho v rozpisu. Volba se zapamatuje v tomto telefonu.</p>';
+  $('#ovFav').innerHTML=fh;
+  document.querySelectorAll('#ovChips button').forEach(b=>{b.classList.toggle('on',b.dataset.f===ovFilter);if(b.dataset.f==='fav')b.hidden=!fav});
+  if(ovFilter==='fav'&&!fav)ovFilter='all';
+  const rows=ms.filter(m=>ovFilter==='all'||(ovFilter==='next'&&m.hs==null)||(ovFilter==='done'&&m.hs!=null)||(ovFilter==='fav'&&involves(m)));
+  $('#ovList').innerHTML=rows.length?rows.map(m=>{
+    const [h,a]=mTeams(m),live=liveKnown()&&m.id===C.mid&&m.hs==null,done=m.hs!=null;
+    return `<div class="ovrow${involves(m)?' fav':''}${live?' live':''}${done?' done':''}"><span class="tm">${m.t?esc(m.t):'&nbsp;'}<small>${isPo(m)?poLabel(m.r):'sk. '+m.g}</small></span><span class="h">${esc(h)}</span><span class="res">${live?`${C.hs}:${C.as}<small>● živě</small>`:done?`${m.hs}:${m.as}`:'–'}</span><span class="a">${esc(a)}</span></div>`}).join(''):'<p class="hint">Nic k zobrazení.</p>';
+  renderOverNow();
+}
+$('#favSel').onchange=e=>{favId=e.target.value;try{localStorage.setItem('florbal-fav',favId)}catch(err){}renderOver()};
+$('#ovChips').addEventListener('click',e=>{if(e.target.dataset.f){ovFilter=e.target.dataset.f;renderOver()}});
+setInterval(()=>{if($('#v-over').classList.contains('on'))renderOver()},20000);
 /* výběr zápasu */
 function renderSelect(){
   let h='<option value="">Volný zápas</option>';
@@ -2946,7 +3051,7 @@ function renderSelect(){
   $('#matchSel').innerHTML=h;$('#matchSel').value=C.mid||'';renderNext();
 }
 function loadMatch(id){
-  stop();C.pen=[];C.shot=null;undo=[];C.mid=id;const m=findMatch(id);
+  cancelAuto();stop();C.pen=[];C.shot=null;undo=[];C.mid=id;const m=findMatch(id);
   if(m){[C.h,C.a]=isPo(m)?poNames(m):[tName(m.g,m.h),tName(m.g,m.a)];C.hs=m.hs??0;C.as=m.as??0;}
   C.per=1;C.rem=perLen(1);
   $('#nameH').value=C.h;$('#nameA').value=C.a;
@@ -2956,18 +3061,38 @@ $('#matchSel').onchange=e=>{
   if(e.target.value)loadMatch(e.target.value);
   else{C.mid='';save()}
 };
-$('#save').onclick=()=>{
+function saveResult(auto){
+  if(standby)return;
   const m=findMatch(C.mid);
   if(!m){$('#toBox').textContent='Nejdřív vyber zápas ze skupiny.';setTimeout(()=>$('#toBox').textContent='',2500);return}
+  cancelAuto();
   m.hs=C.hs;m.as=C.as;C.pen=[];C.shot=null;undo=[];stop();
   const next=[...S.matches,...S.playoff].find(x=>x.hs==null);
   renderTables();
   if(next)loadMatch(next.id);else{C.mid='';newGame(true)}
   renderSelect();
-  $('#toBox').textContent='Výsledek uložen ✔';setTimeout(()=>$('#toBox').textContent='',2500);
-};
+  $('#toBox').textContent=auto?'Výsledek uložen automaticky ✔'+(next?' · načten další zápas':''):'Výsledek uložen ✔';setTimeout(()=>$('#toBox').textContent='',4000);
+}
+$('#save').onclick=()=>saveResult(false);
+/* automatický přechod na další zápas */
+function cancelAuto(){clearInterval(autoT);autoT=null;const b=$('#autoBox');if(b)b.innerHTML=''}
+function checkAuto(){
+  if(MODE!=='control'||standby||S.set.auto===false)return;
+  const m=findMatch(C.mid);
+  if(!m||m.hs!=null||C.per<S.set.periods)return;
+  if(C.hs===C.as&&isPo(m)){$('#autoBox').innerHTML='Nerozhodně – o umístění musí někdo vyhrát. Pokračuj prodloužením nebo nájezdy; výsledek pak ulož ručně.';return}
+  let left=S.set.autoSec||30;
+  const draw=()=>{$('#autoBox').innerHTML=`<span>Konec zápasu <b>${esc(C.h)} ${C.hs}:${C.as} ${esc(C.a)}</b> · uložím a načtu další zápas za <b>${left} s</b></span><button class="btn sm primary" id="autoNow">Uložit hned</button><button class="btn sm" id="autoNo">Zrušit</button>`};
+  draw();
+  autoT=setInterval(()=>{
+    left--;
+    if(timer||C.rem>0||C.mid!==m.id||m.hs!=null){cancelAuto();return}
+    if(left<=0){saveResult(true)}else draw();
+  },1000);
+}
+$('#autoBox').addEventListener('click',e=>{if(e.target.id==='autoNow')saveResult(true);if(e.target.id==='autoNo')cancelAuto()});
 function newGame(keepNames){
-  stop();C.pen=[];C.shot=null;undo=[];C.hs=C.as=0;C.per=1;C.rem=perLen(1);
+  cancelAuto();stop();C.pen=[];C.shot=null;undo=[];C.hs=C.as=0;C.per=1;C.rem=perLen(1);
   if(!keepNames){C.mid='';C.h='Domácí';C.a='Hosté'}
   $('#nameH').value=C.h;$('#nameA').value=C.a;save();renderSelect();renderClock();
 }
@@ -2984,7 +3109,7 @@ function renderSetup(){
   const s=S.set;
   $('#sPer').value=s.periods;$('#sLen').value=s.len;$('#sOt').value=s.ot;
   $('#sPl').value=PL();$('#sShot').checked=s.mode==='shot';$('#sH2h').checked=s.h2h!==false;$('#sSnd').value=s.snd||'horn';$('#sVol').value=s.vol??80;$('#sVolV').textContent=(s.vol??80)+' %';$('#sTheme').value=s.theme||'dark';$('#sFs').value=s.fs||100;$('#sFsV').textContent=(s.fs||100)+' %';
-  $('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
+  $('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
   for(const g of ['A','B']){
     $('#teams'+g).innerHTML=`<h2>Skupina ${g}</h2>
       <div class="row"><label>Název skupiny</label><input class="tn" data-g="${g}" data-gname value="${esc(S.groups[g].name)}"></div>
@@ -2999,6 +3124,8 @@ for(const [id,k,min,max] of [['sPer','periods',1,5],['sLen','len',1,60],['sOt','
 function applyLook(){document.body.classList.toggle('light',S.set.theme==='light');document.body.style.setProperty('--k',(S.set.fs||100)/100)}
 $('#sShot').onchange=e=>{S.set.mode=e.target.checked?'shot':'pen';S.set.cat='custom';save();renderAll()};
 $('#sPl').onchange=e=>{S.set.cat='custom';S.set.pl=Math.min(6,Math.max(2,+e.target.value||3));save();renderClock()};
+$('#sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
+$('#sAutoSec').onchange=e=>{S.set.autoSec=+e.target.value||30;save()};
 $('#sH2h').onchange=e=>{S.set.h2h=e.target.checked;save();renderTables();renderSelect()};
 $('#sSnd').onchange=e=>{S.set.snd=e.target.value;save();beep()};
 $('#sTest').onclick=()=>beep();
@@ -3045,11 +3172,12 @@ function show(v){
   if(v==='guide'){const fr=$('#guideFr');if(fr&&!fr.getAttribute('src'))fr.src='pruvodce.html'}
   document.querySelectorAll('.view').forEach(x=>x.classList.toggle('on',x.id==='v-'+v));
   document.querySelectorAll('#nav button').forEach(b=>b.classList.toggle('on',b.dataset.v===v));
+  if(v==='over'){renderOver()}
   if(v==='sched'&&!dirty)loadDraft();
   if(location.hash!=='#'+v)try{location.hash=v}catch(e){}
 }
 document.querySelectorAll('#nav button').forEach(b=>b.onclick=()=>show(b.dataset.v));
-window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].includes(v))show(v)});
+window.addEventListener('hashchange',()=>{const v=location.hash.slice(1);if(['timer','over','tables','sched','guide','setup'].includes(v))show(v)});
 
 /* ---------- rozpis / PDF ---------- */
 let draft=[],dirty=false;
@@ -3265,7 +3393,7 @@ document.addEventListener('click',e=>{
 });
 function renderAll(){applyLook();renderCat();renderPoEditor();renderSetup();renderTables();renderSelect();renderClock();$('#nameH').value=C.h;$('#nameA').value=C.a}
 syncMatches();save();renderAll();loadDraft();$('#undoBtn').disabled=true;
-const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].includes(h0))show(h0);
+const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','setup'].includes(h0))show(h0);
 
 /* =============== ONLINE SYNC =============== */
 (function(){
@@ -3274,6 +3402,36 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
   const onl=$('#onl');
   const setOnl=(t,c)=>{onl.textContent=t;onl.className='onl '+(c||'')};
   const base=location.origin+location.pathname;
+  const J=async p=>await (await fetch(`${db}/turnaj/${p}.json`)).json();
+  let LIVE=null,lastOk=0,off=Infinity;
+  const nm=m=>({...m,hs:m.hs??null,as:m.as??null});
+  async function getLive(){
+    try{const d=await (await fetch(`${db}/turnaj/live.json`)).json();if(d){const now=Date.now();if(!LIVE||d.dev!==LIVE.dev)off=Infinity;if(!LIVE||d.ts!==LIVE.ts)off=Math.min(off,now-d.ts);LIVE=d;lastOk=now}if(MODE!=='control')setOnl(d?'● živě':'čeká na rozhodčího',d?'ok':'')}
+    catch(e){if(MODE!=='control')setOnl('● bez spojení','err')}
+  }
+  async function getState(){
+    try{const d=await (await fetch(`${db}/turnaj/state.json`)).json();if(!d)return;
+      S.set=d.set||S.set;S.groups=d.groups;for(const g of ['A','B'])S.groups[g].teams=S.groups[g].teams||[];
+      S.matches=(d.matches||[]).map(nm);S.playoff=(d.playoff||[]).map(nm);
+      if(d.upd)S.upd=d.upd;renderTables();renderSetup();
+    }catch(e){}
+  }
+  function tick(){
+    if(!LIVE)return;
+    const dt=LIVE.run&&isFinite(off)?Math.max(0,Date.now()-LIVE.ts-off):0;
+    window.LIVEOK=true;C.mid=LIVE.mid||'';C.shot=LIVE.shot||null;C.hs=LIVE.hs|0;C.as=LIVE.as|0;C.h=LIVE.h||'';C.a=LIVE.a||'';C.per=LIVE.per||1;C.rem=Math.max(0,(LIVE.rem||0)-dt);
+    C.pen=(LIVE.pen||[]).map(p=>({...p,rem:p.rem-dt})).filter(p=>p.rem>0);
+    if(document.activeElement!==$('#nameH'))$('#nameH').value=C.h;
+    $('#nameA').value=C.a;
+    renderClock();
+    if(MODE==='overlay'){
+      $('#oshot').textContent=C.shot?'⚑ NÁJEZD · '+(C.shot.side==='h'?C.h:C.a)+(C.shot.num?' #'+C.shot.num:''):'';
+      $('#oH').textContent=C.h;$('#oA').textContent=C.a;$('#oSH').textContent=C.hs;$('#oSA').textContent=C.as;
+      $('#oP').textContent=perName(C.per);$('#oT').textContent=fmt(C.rem);
+      const pn=side=>C.pen.filter(p=>p.side===side).map(p=>(p.num!==''?'#'+p.num+' ':'')+fmt(p.rem)).join(' · ');
+      $('#oPH').textContent=pn('h');$('#oPA').textContent=pn('a');
+    }
+  }
   /* ---------- ovládání (zapisuje) ---------- */
   if(MODE==='control'){
     if(!CFG){setOnl('offline režim','');return}
@@ -3316,24 +3474,82 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
       const r=await fetch(`${db}/turnaj/${path}.json?auth=${t}`,{method:'PUT',body:JSON.stringify(obj)});
       if(!r.ok)throw new Error('zápis '+r.status);
     }
-    const DEV=Math.random().toString(36).slice(2);
-    const liveObj=()=>({dev:DEV,shot:C.shot||null,hs:C.hs,as:C.as,h:C.h,a:C.a,per:C.per,rem:Math.round(C.rem),run:!!timer,ts:Date.now(),pen:C.pen,mid:C.mid||''});
+    let DEV;try{DEV=localStorage.getItem('florbal-dev')}catch(e){}
+    if(!DEV){DEV=Math.random().toString(36).slice(2);try{localStorage.setItem('florbal-dev',DEV)}catch(e){}}
+    let WHO='';try{WHO=localStorage.getItem('florbal-who')||''}catch(e){}
+    const liveObj=()=>({dev:DEV,who:WHO||'Rozhodčí',shot:C.shot||null,hs:C.hs,as:C.as,h:C.h,a:C.a,per:C.per,rem:Math.round(C.rem),run:!!timer,ts:Date.now(),pen:C.pen,mid:C.mid||''});
     const stateObj=()=>({set:S.set,groups:S.groups,matches:S.matches,playoff:S.playoff,upd:Date.now()});
     let lt=null,st=null,online=false;
     async function pushLive(){try{await put('live',liveObj());setOnl('● online','ok')}catch(e){setOnl('● chyba spojení','err')}}
     async function pushState(){try{await put('state',stateObj());S.upd=Date.now()}catch(e){setOnl('● chyba spojení','err')}}
-    setInterval(()=>{if(online&&timer)pushLive()},2000);
+    setInterval(()=>{if(online&&timer&&!standby)pushLive()},2000);
     window.onSaved=()=>{
-      if(!online)return;
+      if(!online||standby)return;
       clearTimeout(lt);lt=setTimeout(pushLive,150);
       clearTimeout(st);st=setTimeout(pushState,1200);
     };
-    function goOnline(){online=true;setOnl('● online','ok');$('#olLogin').hidden=true;$('#olOut').hidden=false;
-      $('#olEmail').hidden=$('#olPass').hidden=true;msg('Přihlášeno. Změny se odesílají automaticky.');pushLive();pushState()}
-    $('#olLogin').onclick=async()=>{msg('Přihlašuji…');try{await signIn();goOnline()}catch(e){msg('Přihlášení se nezdařilo: '+e.message)}};
-    $('#olOut').onclick=()=>{online=false;RT=null;TOK=null;try{localStorage.removeItem('florbal-rt')}catch(e){}
+    function setStandby(on,who){
+      standby=on;document.body.classList.toggle('standby',on);
+      if(on){cancelAuto();clearInterval(timer);timer=null;clearInterval(toTimer);$('#toBox').textContent='';
+        $('#sbTxt').textContent='👁 Ovládá: '+(who||'jiný rozhodčí')+' – toto zařízení jen sleduje.';setOnl('● sleduji','ok')}
+      else setOnl('● online','ok');
+      renderClock();
+    }
+    async function goOnline(){
+      online=true;setOnl('● online','ok');$('#olLogin').hidden=true;$('#olOut').hidden=false;
+      $('#olEmail').hidden=$('#olPass').hidden=true;msg('Přihlášeno. Změny se odesílají automaticky.');
+      try{
+        const [lv,st]=await Promise.all([J('live'),J('state')]);
+        if(lv&&lv.dev!==DEV&&Math.abs(Date.now()-lv.ts)<10*60000){ // jiný rozhodčí právě ovládá
+          if(st){applyState(st);S.upd=st.upd}
+          LIVE=lv;off=Infinity;setStandby(true,lv.who);msg('Ovládá '+(lv.who||'jiný rozhodčí')+'. Ovládání převezmeš tlačítkem nahoře.');return}
+        if(st&&st.upd>(S.upd||0)){applyState(st);S.upd=st.upd;save();msg('Přihlášeno. Načten novější stav z cloudu.')}
+      }catch(e){}
+      pushLive();pushState();
+    }
+    async function takeover(){
+      const b=$('#sbTake');b.disabled=true;
+      try{
+        const [lv,st]=await Promise.all([J('live'),J('state')]);
+        if(st){applyState(st);S.upd=st.upd}
+        if(lv){LIVE=lv;off=Infinity;tick();C.mid=lv.mid||''}
+        window.LIVEOK=false;setStandby(false);renderAll();
+        msg('Ovládání převzato.');pushLive();pushState();
+      }catch(e){msg('Převzetí se nezdařilo, zkus to znovu.')}
+      b.disabled=false;
+    }
+    $('#sbTake').onclick=takeover;
+    // hlídání: převzal-li ovládání jiný rozhodčí, tohle zařízení přejde do sledování
+    setInterval(async()=>{
+      if(!online)return;
+      try{
+        if(!standby){const d=await J('live');if(d&&d.dev!==DEV){LIVE=d;off=Infinity;setStandby(true,d.who)}}
+        else{await getLive();if(LIVE)$('#sbTxt').textContent='👁 Ovládá: '+(LIVE.who||'jiný rozhodčí')+' – toto zařízení jen sleduje.'}
+      }catch(e){}
+    },2000);
+    setInterval(()=>{if(online&&standby)getState()},4000);
+    setInterval(()=>{if(online&&standby)tick()},100);
+    // jméno rozhodčího
+    $('#olName').value=WHO;
+    $('#olName').onchange=e=>{WHO=e.target.value.trim();try{localStorage.setItem('florbal-who',WHO)}catch(err){}if(online&&!standby)pushLive()};
+    // pravidla pro více rozhodčích
+    let refs='';try{refs=localStorage.getItem('florbal-refs')||''}catch(e){}
+    $('#refMails').value=refs;
+    $('#refRules').onclick=async()=>{
+      const raw=$('#refMails').value;try{localStorage.setItem('florbal-refs',raw)}catch(e){}
+      const mails=[...new Set(raw.split(/[\s,;]+/).map(x=>x.trim().toLowerCase()).filter(x=>/^[^@'"\\\s]+@[^@'"\\\s]+$/.test(x)))];
+      const out=$('#refOut');
+      if(!mails.length){out.hidden=false;out.textContent='Napiš aspoň jeden platný e-mail.';return}
+      const cond=mails.map(x=>`auth.token.email == '${x}'`).join(' || ');
+      const txt=JSON.stringify({rules:{turnaj:{'.read':true,'.write':`auth != null && (${cond})`}}},null,2);
+      out.hidden=false;out.textContent=txt;
+      try{await navigator.clipboard.writeText(txt);msg('Pravidla zkopírována. Vlož je do Firebase → Realtime Database → Rules → Publish.')}
+      catch(e){msg('Označ pravidla níže a zkopíruj je ručně.')}
+    };
+    $('#olLogin').onclick=async()=>{msg('Přihlašuji…');try{await signIn();WHO=$('#olName').value.trim()||WHO;try{localStorage.setItem('florbal-who',WHO)}catch(e){}goOnline()}catch(e){msg('Přihlášení se nezdařilo: '+e.message)}};
+    $('#olOut').onclick=()=>{if(standby)setStandby(false);online=false;RT=null;TOK=null;try{localStorage.removeItem('florbal-rt')}catch(e){}
       $('#olLogin').hidden=false;$('#olOut').hidden=true;$('#olEmail').hidden=$('#olPass').hidden=false;setOnl('offline','');msg('Odhlášeno.')};
-    $('#olPush').onclick=async()=>{if(!online)return msg('Nejdřív se přihlas.');await pushLive();await pushState();msg('Odesláno ✔')};
+    $('#olPush').onclick=async()=>{if(!online)return msg('Nejdřív se přihlas.');if(standby)return msg('Teď ovládá někdo jiný. Nejdřív převezmi ovládání.');await pushLive();await pushState();msg('Odesláno ✔')};
     $('#olPull').onclick=async()=>{
       if(!online)return msg('Nejdřív se přihlas.');
       const b=$('#olPull');if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Přepíše lokální data – klikni znovu';setTimeout(()=>{delete b.dataset.sure;b.textContent='Načíst stav z cloudu'},4000);return}
@@ -3353,37 +3569,8 @@ const h0=location.hash.slice(1);if(['timer','tables','sched','guide','setup'].in
   if(!CFG){setOnl('chybí config.js','err');return}
   $('#nameH').readOnly=$('#nameA').readOnly=true;
   if(MODE==='view'&&BOARD){document.body.classList.add('tabule');show('timer')}
-  if(MODE==='view'&&!BOARD)show('timer');
+  if(MODE==='view'&&!BOARD)show('over');
   setOnl('připojuji…','');
-  let LIVE=null,lastOk=0,off=Infinity;
-  const nm=m=>({...m,hs:m.hs??null,as:m.as??null});
-  async function getLive(){
-    try{const d=await (await fetch(`${db}/turnaj/live.json`)).json();if(d){const now=Date.now();if(!LIVE||d.dev!==LIVE.dev)off=Infinity;if(!LIVE||d.ts!==LIVE.ts)off=Math.min(off,now-d.ts);LIVE=d;lastOk=now}setOnl(d?'● živě':'čeká na rozhodčího',d?'ok':'')}
-    catch(e){setOnl('● bez spojení','err')}
-  }
-  async function getState(){
-    try{const d=await (await fetch(`${db}/turnaj/state.json`)).json();if(!d)return;
-      S.set=d.set||S.set;S.groups=d.groups;for(const g of ['A','B'])S.groups[g].teams=S.groups[g].teams||[];
-      S.matches=(d.matches||[]).map(nm);S.playoff=(d.playoff||[]).map(nm);
-      renderTables();renderSetup();
-    }catch(e){}
-  }
-  function tick(){
-    if(!LIVE)return;
-    const dt=LIVE.run&&isFinite(off)?Math.max(0,Date.now()-LIVE.ts-off):0;
-    C.shot=LIVE.shot||null;C.hs=LIVE.hs|0;C.as=LIVE.as|0;C.h=LIVE.h||'';C.a=LIVE.a||'';C.per=LIVE.per||1;C.rem=Math.max(0,(LIVE.rem||0)-dt);
-    C.pen=(LIVE.pen||[]).map(p=>({...p,rem:p.rem-dt})).filter(p=>p.rem>0);
-    if(document.activeElement!==$('#nameH'))$('#nameH').value=C.h;
-    $('#nameA').value=C.a;
-    renderClock();
-    if(MODE==='overlay'){
-      $('#oshot').textContent=C.shot?'⚑ NÁJEZD · '+(C.shot.side==='h'?C.h:C.a)+(C.shot.num?' #'+C.shot.num:''):'';
-      $('#oH').textContent=C.h;$('#oA').textContent=C.a;$('#oSH').textContent=C.hs;$('#oSA').textContent=C.as;
-      $('#oP').textContent=perName(C.per);$('#oT').textContent=fmt(C.rem);
-      const pn=side=>C.pen.filter(p=>p.side===side).map(p=>(p.num!==''?'#'+p.num+' ':'')+fmt(p.rem)).join(' · ');
-      $('#oPH').textContent=pn('h');$('#oPA').textContent=pn('a');
-    }
-  }
   getLive();getState();
   setInterval(tick,100);
   setInterval(getLive,2000);setInterval(getState,10000);
