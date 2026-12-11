@@ -3003,14 +3003,18 @@ function start(){
   if(timer)return stop();
   if(C.rem<=0)return;
   cancelAuto();
-  const c=C,i=ci;let last=performance.now();
+  startCourt(ci);
+  save();renderClock();
+}
+function startCourt(i){
+  const c=K()[i];let last=performance.now();
+  clearInterval(TMR[i]);
   TMR[i]=setInterval(()=>{
     const n=performance.now(),d=n-last;c.rem-=d;last=n;
     c.pen.forEach(p=>p.rem-=d);c.pen=c.pen.filter(p=>p.rem>0);
     if(c.rem<=0){c.rem=0;clearInterval(TMR[i]);TMR[i]=null;save();beep();if(c===C)checkAuto()}
     if(c===C)renderClock();else renderCourts();
   },100);
-  save();renderClock();
 }
 function setRem(ms){C.rem=Math.max(0,ms);save();renderClock()}
 $('#startBtn').onclick=start;
@@ -3595,10 +3599,13 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
     async function takeover(){
       const b=$('#sbTake');b.disabled=true;
       try{
-        const [lv,st]=await Promise.all([J('live'),J('state')]);
+        const st=await J('state');
+        await getLive(); // zachová odhad zpoždění, takže čas po převzetí navazuje
         if(st){applyState(st);S.upd=st.upd}
-        if(lv){LIVE=lv;off=Infinity;tick()}
+        const runs=LIVE?(LIVE.courts||[LIVE]).map(c=>!!c.run):[];
+        if(LIVE)tick();
         window.LIVEOK=false;setStandby(false);renderAll();
+        runs.forEach((r,i)=>{if(r&&K()[i]&&K()[i].rem>0)startCourt(i)}); // běžící hřiště se rozběhnou dál
         msg('Ovládání převzato.');pushLive();pushState();
       }catch(e){msg('Převzetí se nezdařilo, zkus to znovu.')}
       b.disabled=false;
