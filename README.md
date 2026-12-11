@@ -63,3 +63,5 @@ Vše je zdarma: **GitHub Pages** (hosting stránky) + **Firebase Realtime Databa
 - Bez vyplněného `config.js` běží aplikace jen offline v jednom prohlížeči.
 
 - **Rozpis z odkazu:** v záložce Rozpis lze vložit URL na PDF nebo webovou stránku s rozpisem; aplikace ho stáhne a vyčte (pokud web nepovolí přímé načtení, použije se veřejný proxy).
+
+- **Sledování zápasu a YouTube (diváci):** v Přehledu (`?mode=view`) je karta „Sledovat zápas“ s výběrem zápasu (nebo automaticky živý/další) a tlačítkem „Sledovat na YouTube“. Odkaz se zadává v Nastavení → YouTube stream.

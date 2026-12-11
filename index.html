@@ -388,6 +388,7 @@ body.tabule .team .lgb{height:clamp(60px,16vh,220px)}
 </section>
 
 <section class="view" id="v-over">
+  <div class="card" id="ovWatch"><div class="row"><label>Sledovat zápas</label><select id="watchSel" style="flex:1;min-width:180px"></select><a class="btn primary" id="ytBtn" target="_blank" rel="noopener" hidden>▶ Sledovat na YouTube</a></div><div id="watchBox"></div></div>
   <div id="ovNow"></div>
   <div class="card"><div class="row"><label>Můj tým</label><select id="favSel"></select></div><div id="ovFav"></div></div>
   <div class="card"><div class="chips" id="ovChips"><button data-f="all" class="on">Vše</button><button data-f="next">Nadcházející</button><button data-f="done">Odehrané</button><button data-f="fav">Můj tým</button></div><div id="ovList"></div></div>
@@ -444,6 +445,7 @@ body.tabule .team .lgb{height:clamp(60px,16vh,220px)}
       <div id="prList" class="hint"></div>
       <p class="hint">Předvolba uloží počet třetin, délku třetiny, prodloužení, počet hráčů a vyloučení / nájezd. Najdeš ji v nabídce kategorie nad časomírou.</p>
       <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
+      <div class="row"><label>YouTube stream</label><input type="url" id="sYt" placeholder="https://www.youtube.com/watch?v=…" style="flex:1;min-width:220px"><span class="hint">odkaz se divákům ukáže tlačítkem u „Sledovat zápas“</span></div>
       <div class="row"><label>Datum turnaje</label><input type="date" id="sDate" style="width:auto"><span class="hint">odpočty „za N min“ se počítají k tomuto dni</span></div>
       <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
       <div class="row"><label>Skupiny a hřiště</label><select id="sCmap" style="width:auto"><option value="ab">Skupina A → hřiště 1, skupina B → hřiště 2</option><option value="ba">Skupina A → hřiště 2, skupina B → hřiště 1</option><option value="any">Bez rozdělení (nejbližší zápas na kterékoli hřiště)</option></select></div>
@@ -3299,6 +3301,7 @@ function courtOf(m){return m.hs!=null?-1:K().findIndex((c,i)=>i<nCourts()&&c.mid
 function renderOverNow(){
   const box=$('#ovNow');if(!box||!$('#v-over').classList.contains('on'))return;
   const mk=K().slice(0,nCourts()).map(c=>c.mid+'|'+c.hs+':'+c.as).join(),first=mk!==ovKey;ovKey=mk;
+  renderWatch();
   if(first&&arguments[0]!==1){renderOver();return}
   if(!liveKnown()){box.innerHTML='<div class="ovnow"><div class="st">Čekám na začátek přenosu…</div></div>';return}
   const card=(c,i)=>{
@@ -3311,6 +3314,27 @@ function renderOverNow(){
     ${pens?`<div class="pn">Vyloučení: ${pens}</div>`:''}</div>`};
   box.innerHTML=K().slice(0,nCourts()).map(card).join('');
 }
+let watchId='';try{watchId=localStorage.getItem('florbal-watch')||''}catch(e){}
+function renderWatch(){
+  const sel=$('#watchSel');if(!sel)return;
+  const ms=ovSorted(),yt=(S.set&&S.set.yt)||'';
+  const yb=$('#ytBtn');if(yb){yb.hidden=!/^https?:\/\//i.test(yt);yb.href=yt||'#'}
+  const sig=ms.map(m=>m.id+'|'+m.t+'|'+mTeams(m).join('/')).join('~');
+  if(sel.dataset.sig!==sig){
+    sel.innerHTML='<option value="">Automaticky (živý / další zápas)</option>'+ms.map(m=>{const [h,a]=mTeams(m);return `<option value="${m.id}">${m.t?esc(m.t)+' · ':''}${esc(h)} – ${esc(a)}</option>`}).join('');
+    sel.dataset.sig=sig;
+  }
+  if(watchId&&!ms.some(m=>m.id===watchId))watchId='';
+  sel.value=watchId;
+  let m=watchId?ms.find(x=>x.id===watchId):null,auto=!m;
+  if(!m){const lc=liveKnown()?K().slice(0,nCourts()).find(c=>c.mid&&ms.some(x=>x.id===c.mid&&x.hs==null)):null;m=lc?ms.find(x=>x.id===lc.mid):ms.find(x=>x.hs==null)}
+  const box=$('#watchBox');if(!m){box.innerHTML='<p class="hint">Zatím není žádný zápas.</p>';return}
+  const [h,a]=mTeams(m),cj=liveKnown()?courtOf(m):-1,c=cj>=0?K()[cj]:null,done=m.hs!=null;
+  const w=!done&&!c?whenInfo(m.t):null;
+  const stt=c?`<div class="st live">● Živě · ${esc(perName(c.per))}</div>`:done?'<div class="st">Konec zápasu</div>':`<div class="st">${m.t?'Začátek '+esc(m.t):'Nadcházející'}${w&&w.txt?' · '+w.txt:''}${w&&w.late?' · mělo začít před '+(-w.diff)+' min':''}</div>`;
+  box.innerHTML=`<div class="ovnow" style="margin:10px 0 0">${stt}<div class="sc"><span>${lgImg(h)}${esc(h)}</span><b>${c?c.hs+':'+c.as:done?m.hs+':'+m.as:'–:–'}</b><span>${esc(a)}${lgImg(a)}</span></div>${c?`<div class="tm">${fmt(c.rem)}</div>`:''}<div class="hint">${isPo(m)?poLabel(m.r):'skupina '+m.g}${!isPo(m)&&courtOfGroup(m.g)?' · hřiště '+courtOfGroup(m.g):''}${auto?' · vybráno automaticky':''}</div></div>`;
+}
+$('#watchSel').onchange=e=>{watchId=e.target.value;try{localStorage.setItem('florbal-watch',watchId)}catch(err){}renderWatch()};
 function renderOver(){
   const sel=$('#favSel');if(!sel)return;
   const teams=allTeams(),sig=teams.map(t=>t.id+'|'+t.name).join('~')+'|'+favId;
@@ -3338,7 +3362,7 @@ function renderOver(){
   $('#ovList').innerHTML=rows.length?rows.map(m=>{
     const [h,a]=mTeams(m),cj=liveKnown()?courtOf(m):-1,live=cj>=0,lc=live?K()[cj]:null,done=m.hs!=null;
     return `<div class="ovrow${involves(m)?' fav':''}${live?' live':''}${done?' done':''}"><span class="tm">${m.t?esc(m.t):'&nbsp;'}<small>${isPo(m)?poLabel(m.r):'sk. '+m.g}${!isPo(m)&&courtOfGroup(m.g)?' · hř. '+courtOfGroup(m.g):''}</small></span><span class="h">${esc(h)}</span><span class="res">${live?`${lc.hs}:${lc.as}<small>● živě${nCourts()===2?' · hř. '+(cj+1):''}</small>`:done?`${m.hs}:${m.as}`:'–'}</span><span class="a">${esc(a)}</span></div>`}).join(''):'<p class="hint">Nic k zobrazení.</p>';
-  renderOverNow(1);
+  renderOverNow(1);renderWatch();
 }
 $('#favSel').onchange=e=>{favId=e.target.value;try{localStorage.setItem('florbal-fav',favId)}catch(err){}renderOver()};
 $('#ovChips').addEventListener('click',e=>{if(e.target.dataset.f){ovFilter=e.target.dataset.f;renderOver()}});
@@ -3419,7 +3443,7 @@ function renderSetup(){
   const s=S.set;renderLogoList();
   $('#sPer').value=s.periods;$('#sLen').value=s.len;$('#sOt').value=s.ot;
   $('#sPl').value=PL();$('#sShot').checked=s.mode==='shot';$('#sH2h').checked=s.h2h!==false;$('#sSnd').value=s.snd||'horn';$('#sVol').value=s.vol??80;$('#sVolV').textContent=(s.vol??80)+' %';$('#sTheme').value=s.theme||'dark';$('#sFs').value=s.fs||100;$('#sFsV').textContent=(s.fs||100)+' %';
-  $('#sCmap').value=s.cmap||'ab';$('#sDate').value=s.date||'';$('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
+  $('#sCmap').value=s.cmap||'ab';$('#sDate').value=s.date||'';$('#sYt').value=s.yt||'';$('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
   for(const g of ['A','B']){
     $('#teams'+g).innerHTML=`<h2>Skupina ${g}</h2>
       <div class="row"><label>Název skupiny</label><input class="tn" data-g="${g}" data-gname value="${esc(S.groups[g].name)}"></div>
@@ -3435,6 +3459,7 @@ function applyLook(){document.body.classList.toggle('light',S.set.theme==='light
 $('#sShot').onchange=e=>{S.set.mode=e.target.checked?'shot':'pen';S.set.cat='custom';save();renderAll()};
 $('#sPl').onchange=e=>{S.set.cat='custom';S.set.pl=Math.min(6,Math.max(2,+e.target.value||3));save();renderClock()};
 $('#sCmap').onchange=e=>{S.set.cmap=e.target.value;save();renderNext();renderOver();renderSelect()};
+$('#sYt').onchange=e=>{let v=e.target.value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;S.set.yt=v;e.target.value=v;save();renderWatch()};
 $('#sDate').onchange=e=>{S.set.date=e.target.value||'';save();renderNext();renderOver()};
 $('#sCourts').onchange=e=>{S.set.courts=+e.target.value===2?2:1;if(S.set.courts===1)setCourt(0);save();renderCourts();renderOver()};
 $('#sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
