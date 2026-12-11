@@ -2947,6 +2947,9 @@ function setCourt(i){
   cancelAuto();clearInterval(toTimer);toTimer=null;$('#toBox').textContent='';
   ci=i;C=K()[i];penKey='';shotKey='';
   $('#nameH').value=C.h;$('#nameA').value=C.a;$('#undoBtn').disabled=!undo.length;
+  if(MODE==='control'&&!standby&&nCourts()===2&&!C.mid&&!C.free&&!timer&&C.hs===0&&C.as===0&&C.rem>=perLen(1)-1000){
+    const nx=nextFor(ci);if(nx){loadMatch(nx.id);return}
+  }
   renderSelect();renderClock();
   if(MODE==='control'&&!standby&&!timer&&C.rem<=0)checkAuto();
 }
@@ -2997,7 +3000,7 @@ function renderInterlude(mode){
   if(!on){if(ilKey!==''){ilKey='';box.className='';box.innerHTML=''}return}
   const d=new Date(),nowM=d.getHours()*60+d.getMinutes();
   const used=usedMids(),cm=findMatch(C.mid);
-  const nx=cm&&cm.hs==null?cm:[...S.matches,...S.playoff].find(x=>x.hs==null&&!used.has(x.id));
+  const nx=cm&&cm.hs==null?cm:nextFor(ci);
   let nh='';
   if(nx){
     const [h,a]=cm===nx?[C.h,C.a]:mTeams(nx),t=toMin(nx.t),diff=t==null?null:t-nowM;
@@ -3160,15 +3163,27 @@ $('#to').onclick=()=>{
 const toMin=t=>{const m=/^(\d{1,2})[:.](\d{2})/.exec((t||'').trim());return m?+m[1]*60+ +m[2]:null};
 const fromMin=k=>{k=((k%1440)+1440)%1440;return String(Math.floor(k/60)).padStart(2,'0')+':'+String(k%60).padStart(2,'0')};
 function matchLabel(m){return isPo(m)?`${poLabel(m.r)}: ${poNames(m).join(' – ')}`:`${tName(m.g,m.h)} – ${tName(m.g,m.a)}`}
-function renderNext(){
-  const nx=[...S.matches,...S.playoff].find(m=>m.hs==null&&!usedMids().has(m.id)&&toMin(m.t)!=null);
-  const box=$('#nextBox');
-  if(!nx){box.innerHTML='';box.className='next';return}
-  const d=new Date(),diff=toMin(nx.t)-(d.getHours()*60+d.getMinutes());
-  box.className='next'+(diff<0?' late':'');
-  box.innerHTML=`Další zápas: <b>${esc(nx.t)}</b> ${esc(matchLabel(nx))} · <b>${diff>=0?`za ${diff} min`:`mělo začít před ${-diff} min`}</b>
-    <button class="btn sm" data-shift="-5">−5 min</button><button class="btn sm" data-shift="5">+5 min</button><button class="btn sm" data-shift="${diff<0?-diff:0}" ${diff<0?'':'hidden'}>Posunout rozpis na teď</button>`;
+/* správný další zápas pro dané hřiště: nehraje se, nevysílá se jinde a tým nehraje na druhém hřišti */
+function nextFor(i){
+  const ks=K(),n=nCourts(),oth=n===2?ks[1-i]:null,used=usedMids();
+  const busy=new Set();
+  if(oth&&oth.mid){const m=findMatch(oth.mid);if(m&&m.hs==null)mTeams(m).forEach(x=>busy.add(x))}
+  let list=ovSorted().filter(m=>m.hs==null&&!used.has(m.id)&&!mTeams(m).some(x=>busy.has(x)));
+  // druhé (nižší) hřiště také čeká na zápas: první v pořadí patří jemu, ten druhý zápas se nesmí překrývat týmy
+  if(oth&&!oth.mid&&1-i<i){const f=list[0];if(f){const ft=mTeams(f);list=list.filter(m=>m!==f&&!mTeams(m).some(x=>ft.includes(x)))}}
+  return list[0]||null;
 }
+function renderNext(){
+  const box=$('#nextBox');if(!box)return;
+  const nx=nextFor(ci);
+  if(!nx){box.innerHTML='';box.className='next';return}
+  const d=new Date(),t=toMin(nx.t),diff=t==null?null:t-(d.getHours()*60+d.getMinutes());
+  box.className='next'+(diff!=null&&diff<0?' late':'');
+  box.innerHTML=`${nCourts()===2?`Další zápas pro hřiště ${ci+1}`:'Další zápas'}: ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(matchLabel(nx))}${diff==null?'':` · <b>${diff>=0?`za ${diff} min`:`mělo začít před ${-diff} min`}</b>`}
+    <button class="btn sm primary" data-loadnext="${nx.id}">Načíst</button>
+    ${diff==null?'':`<button class="btn sm" data-shift="-5">−5 min</button><button class="btn sm" data-shift="5">+5 min</button><button class="btn sm" data-shift="${diff<0?-diff:0}" ${diff<0?'':'hidden'}>Posunout rozpis na teď</button>`}`;
+}
+document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.loadnext;if(id&&!standby)loadMatch(id)});
 function shiftTimes(d){
   for(const m of [...S.matches,...S.playoff])if(m.hs==null&&!usedMids().has(m.id)&&toMin(m.t)!=null)m.t=fromMin(toMin(m.t)+d);
   save();renderTables();renderSelect();renderNext();
@@ -3247,6 +3262,7 @@ function renderSelect(){
   $('#matchSel').innerHTML=h;$('#matchSel').value=C.mid||'';renderNext();
 }
 function loadMatch(id){
+  if(id)C.free=false;
   if(id&&nCourts()===2){const j=K().findIndex((c,i)=>i<2&&c.mid===id);if(j>=0&&K()[j]!==C){setCourt(j);return}}
   cancelAuto();stop();C.pen=[];C.shot=null;undo=[];C.mid=id;const m=findMatch(id);
   if(m){[C.h,C.a]=isPo(m)?poNames(m):[tName(m.g,m.h),tName(m.g,m.a)];C.hs=m.hs??0;C.as=m.as??0;}
@@ -3255,8 +3271,8 @@ function loadMatch(id){
   save();renderSelect();renderClock();
 }
 $('#matchSel').onchange=e=>{
-  if(e.target.value)loadMatch(e.target.value);
-  else{C.mid='';save()}
+  if(e.target.value){C.free=false;loadMatch(e.target.value)}
+  else{C.mid='';C.free=true;save();renderSelect()}
 };
 function saveResult(auto){
   if(standby)return;
@@ -3264,8 +3280,7 @@ function saveResult(auto){
   if(!m){$('#toBox').textContent='Nejdřív vyber zápas ze skupiny.';setTimeout(()=>$('#toBox').textContent='',2500);return}
   cancelAuto();
   m.hs=C.hs;m.as=C.as;C.pen=[];C.shot=null;undo=[];stop();
-  const oth=nCourts()===2?K()[1-ci].mid:'';
-  const next=[...S.matches,...S.playoff].find(x=>x.hs==null&&x.id!==oth);
+  const next=nextFor(ci);
   renderTables();
   if(next)loadMatch(next.id);else{C.mid='';newGame(true)}
   renderSelect();
