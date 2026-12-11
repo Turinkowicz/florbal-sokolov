@@ -222,6 +222,7 @@ body.tabule main{padding:6px}
 .ovnow .pn{font-size:14px;color:var(--mute);margin-top:4px}.ovnow .sh{color:var(--accent);font-weight:800;margin-top:4px}
 #v-over .card{margin-bottom:12px}
 .ovnext{margin-top:6px;color:var(--mute)}.ovnext b{color:var(--accent)}.ovnext b.late{color:var(--red)}
+.setnav{grid-column:1/-1;margin-bottom:0}.set>.card[data-sg]:not(.sg-on){display:none}.set>.card[data-sg].sg-on{display:block}
 .chips{display:flex;gap:6px;flex-wrap:wrap;margin-bottom:8px}
 .chips button{background:var(--panel2);color:var(--mute);border:1px solid var(--line);border-radius:999px;padding:5px 12px;font:inherit;font-size:14px;font-weight:600;cursor:pointer}
 .chips button.on{background:var(--accentbg);border-color:var(--accentbg);color:#fff}
@@ -432,41 +433,51 @@ body.tabule .team .lgb{height:clamp(60px,16vh,220px)}
 
 <section class="view" id="v-setup">
   <div class="set">
-    <div class="card"><h2>Časomíra a body</h2>
-      <div class="row"><label>Počet třetin</label><input type="number" id="sPer" min="1" max="5"></div>
-      <div class="row"><label>Délka třetiny (min)</label><input type="number" id="sLen" min="1" max="60"></div>
-      <div class="row"><label>Prodloužení (min)</label><input type="number" id="sOt" min="1" max="30"></div>
+    <div class="chips setnav" id="setNav"><button data-g="turnaj">🏆 Turnaj</button><button data-g="cas">⏱ Časomíra</button><button data-g="hriste">🏑 Hřiště</button><button data-g="tymy">👥 Týmy a loga</button><button data-g="vzhled">🎨 Zvuk a vzhled</button><button data-g="online">🌐 Online a stream</button><button data-g="data">💾 Data</button></div>
+    <div class="card" data-sg="turnaj"><h2>Turnaj – datum a pravidla tabulky</h2>
+      <div class="row"><label>Datum turnaje</label><input type="date" id="sDate" style="width:auto"><span class="hint">odpočty „za N min“ se počítají k tomuto dni</span></div>
       <div class="row"><label>Body za výhru</label><input type="number" id="sW" min="0" max="5"></div>
       <div class="row"><label>Body za remízu</label><input type="number" id="sD" min="0" max="5"></div>
       <div class="row"><label>Body za prohru</label><input type="number" id="sL" min="0" max="5"></div>
-      <div class="row"><label>Místo vyloučení</label><label style="min-width:0"><input type="checkbox" id="sShot" style="width:auto"> nájezd (např. starší elévové)</label></div>
-      <p class="hint">Přednastavení kategorií je nahoře na časomíře. Hrací časy jsou orientační, vždy je ověř v propozicích konkrétní soutěže.</p>
-      <div class="row"><label>Předvolby zápasu</label><input class="tn" id="prName" placeholder="název, např. Turnaj 2×15 min"><button class="btn sm primary" id="prSave">💾 Uložit jako předvolbu</button></div>
-      <div id="prList" class="hint"></div>
-      <p class="hint">Předvolba uloží počet třetin, délku třetiny, prodloužení, počet hráčů a vyloučení / nájezd. Najdeš ji v nabídce kategorie nad časomírou.</p>
-      <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
-      <div class="row"><label>YouTube stream</label><input type="url" id="sYt" placeholder="https://www.youtube.com/watch?v=…" style="flex:1;min-width:220px"><span class="hint">odkaz se divákům ukáže tlačítkem u „Sledovat zápas“</span></div>
-      <div class="row"><label>Datum turnaje</label><input type="date" id="sDate" style="width:auto"><span class="hint">odpočty „za N min“ se počítají k tomuto dni</span></div>
-      <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
-      <div class="row"><label>Skupiny a hřiště</label><select id="sCmap" style="width:auto"><option value="ab">Skupina A → hřiště 1, skupina B → hřiště 2</option><option value="ba">Skupina A → hřiště 2, skupina B → hřiště 1</option><option value="any">Bez rozdělení (nejbližší zápas na kterékoli hřiště)</option></select></div>
-      <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
       <div class="row"><label>Při shodě bodů</label><label style="min-width:0"><input type="checkbox" id="sH2h" style="width:auto"> rozhodují vzájemné zápasy</label></div>
       <div class="row"><label>Každý s každým</label><label style="min-width:0"><input type="checkbox" id="sDouble" style="width:auto"> hrát dvakrát (doma/venku)</label></div>
     </div>
-    <div class="card"><h2>Zvuk a vzhled</h2>
+    <div class="card" data-sg="cas"><h2>Časomíra – délka zápasu</h2>
+      <div class="row"><label>Počet třetin</label><input type="number" id="sPer" min="1" max="5"></div>
+      <div class="row"><label>Délka třetiny (min)</label><input type="number" id="sLen" min="1" max="60"></div>
+      <div class="row"><label>Prodloužení (min)</label><input type="number" id="sOt" min="1" max="30"></div>
+      <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
+      <div class="row"><label>Místo vyloučení</label><label style="min-width:0"><input type="checkbox" id="sShot" style="width:auto"> nájezd (např. starší elévové)</label></div>
+      <p class="hint">Přednastavení kategorií je nahoře na časomíře. Hrací časy jsou orientační, vždy je ověř v propozicích konkrétní soutěže.</p>
+      <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
+    </div>
+    <div class="card" data-sg="cas"><h2>Předvolby zápasu</h2>
+      <div class="row"><label>Předvolby zápasu</label><input class="tn" id="prName" placeholder="název, např. Turnaj 2×15 min"><button class="btn sm primary" id="prSave">💾 Uložit jako předvolbu</button></div>
+      <div id="prList" class="hint"></div>
+      <p class="hint">Předvolba uloží počet třetin, délku třetiny, prodloužení, počet hráčů a vyloučení / nájezd. Najdeš ji v nabídce kategorie nad časomírou.</p>
+    </div>
+    <div class="card" data-sg="hriste"><h2>Hřiště</h2>
+      <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
+      <div class="row"><label>Skupiny a hřiště</label><select id="sCmap" style="width:auto"><option value="ab">Skupina A → hřiště 1, skupina B → hřiště 2</option><option value="ba">Skupina A → hřiště 2, skupina B → hřiště 1</option><option value="any">Bez rozdělení (nejbližší zápas na kterékoli hřiště)</option></select></div>
+    </div>
+    <div class="card" data-sg="vzhled"><h2>Zvuk a vzhled</h2>
       <div class="row"><label>Siréna</label><select id="sSnd"><option value="horn">Houkačka</option><option value="beep">Pípnutí</option><option value="triple">Trojité pípnutí</option><option value="siren">Siréna</option></select><button class="btn sm" id="sTest">▶ Přehrát</button></div>
       <div class="row"><label>Hlasitost</label><div class="range"><input type="range" id="sVol" min="0" max="100"><span id="sVolV" class="hint"></span></div></div>
       <div class="row"><label>Vzhled aplikace</label><select id="sTheme"><option value="dark">Tmavý</option><option value="light">Světlý</option></select></div>
       <div class="row"><label>Velikost čísel</label><div class="range"><input type="range" id="sFs" min="70" max="150" step="5"><span id="sFsV" class="hint"></span></div></div>
       <p class="hint">Světlý vzhled se týká tabulek a nastavení, tabule zůstává tmavá kvůli čitelnosti.</p>
     </div>
-    <div class="card" id="teamsA"></div>
-    <div class="card" id="teamsB"></div>
-    <div class="card" id="logoCard"><h2>Loga týmů</h2>
+    <div class="card" data-sg="tymy" id="teamsA"></div>
+    <div class="card" data-sg="tymy" id="teamsB"></div>
+    <div class="card" data-sg="tymy" id="logoCard"><h2>Loga týmů</h2>
       <p class="hint">Logo se ukáže na tabuli, v liště OBS a v přehledu mezi zápasy. Platí pro celý klub (např. „SC Florbal Cheb BLACK“ i „WHITE“). Nahraj obrázek (PNG / JPG, nejlépe průhledný PNG), zmenší se sám. Logo Florbal Sokolov je vestavěné.</p>
       <div id="logoList"></div><input type="file" id="lgFile" accept="image/*" hidden>
     </div>
-    <div class="card" id="onlineCard"><h2>Online (diváci, OBS, mobil)</h2>
+    <div class="card" data-sg="online"><h2>Stream a diváci</h2>
+      <div class="row"><label>YouTube stream</label><input type="url" id="sYt" placeholder="https://www.youtube.com/watch?v=…" style="flex:1;min-width:220px"></div>
+      <p class="hint">Odkaz na YouTube přenos. Divákům se ukáže tlačítkem „▶ Sledovat na YouTube“ v Přehledu (<code>?mode=view</code>). Přenese se online, pokud je ovládání přihlášené.</p>
+    </div>
+    <div class="card" data-sg="online" id="onlineCard"><h2>Online (diváci, OBS, mobil)</h2>
       <div id="onlOff" class="hint">Online režim není nastaven. Vyplň soubor <b>config.js</b> podle návodu v README.</div>
       <div id="onlOn" hidden>
         <p class="hint">Přihlášení rozhodčího (účet z Firebase). Po přihlášení se časomíra a výsledky průběžně odesílají všem divákům.</p>
@@ -492,7 +503,7 @@ body.tabule .team .lgb{height:clamp(60px,16vh,220px)}
         <div class="qrrow"><div id="qrBox"></div><div><button class="btn primary" id="qrBig">QR kód na celou obrazovku / tisk</button><p class="hint">Rodiče ho naskenují telefonem a uvidí živé skóre i tabulky.</p></div></div>
       </div>
     </div>
-    <div class="card"><h2>Data</h2>
+    <div class="card" data-sg="data"><h2>Data</h2>
       <p class="hint">Vše se ukládá jen v tomto prohlížeči. Záloha vznikne jako text, který si uložíš (např. do poznámek nebo e-mailu) a později vložíš zpět.</p>
       <div class="row"><button class="btn" id="bkCopy">Zobrazit / zkopírovat zálohu</button><button class="btn" id="bkLoad">Načíst zálohu z pole</button></div>
       <textarea id="bkTxt" rows="5" style="width:100%;font:12px ui-monospace,monospace;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Zde se objeví záloha. Pro obnovení sem vlož dříve uložený text."></textarea>
@@ -3459,6 +3470,15 @@ function applyLook(){document.body.classList.toggle('light',S.set.theme==='light
 $('#sShot').onchange=e=>{S.set.mode=e.target.checked?'shot':'pen';S.set.cat='custom';save();renderAll()};
 $('#sPl').onchange=e=>{S.set.cat='custom';S.set.pl=Math.min(6,Math.max(2,+e.target.value||3));save();renderClock()};
 $('#sCmap').onchange=e=>{S.set.cmap=e.target.value;save();renderNext();renderOver();renderSelect()};
+let setGrp='turnaj';try{setGrp=localStorage.getItem('florbal-setgrp')||'turnaj'}catch(e){}
+function showSetGrp(g){
+  if(!document.querySelector('#v-setup .card[data-sg="'+g+'"]'))g='turnaj';
+  setGrp=g;try{localStorage.setItem('florbal-setgrp',g)}catch(e){}
+  document.querySelectorAll('#v-setup .card[data-sg]').forEach(c=>c.classList.toggle('sg-on',c.dataset.sg===g));
+  document.querySelectorAll('#setNav button').forEach(b=>b.classList.toggle('on',b.dataset.g===g));
+}
+$('#setNav').addEventListener('click',e=>{if(e.target.dataset.g)showSetGrp(e.target.dataset.g)});
+showSetGrp(setGrp);
 $('#sYt').onchange=e=>{let v=e.target.value.trim();if(v&&!/^https?:\/\//i.test(v))v='https://'+v;S.set.yt=v;e.target.value=v;save();renderWatch()};
 $('#sDate').onchange=e=>{S.set.date=e.target.value||'';save();renderNext();renderOver()};
 $('#sCourts').onchange=e=>{S.set.courts=+e.target.value===2?2:1;if(S.set.courts===1)setCourt(0);save();renderCourts();renderOver()};

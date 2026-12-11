@@ -65,3 +65,5 @@ Vše je zdarma: **GitHub Pages** (hosting stránky) + **Firebase Realtime Databa
 - **Rozpis z odkazu:** v záložce Rozpis lze vložit URL na PDF nebo webovou stránku s rozpisem; aplikace ho stáhne a vyčte (pokud web nepovolí přímé načtení, použije se veřejný proxy).
 
 - **Sledování zápasu a YouTube (diváci):** v Přehledu (`?mode=view`) je karta „Sledovat zápas“ s výběrem zápasu (nebo automaticky živý/další) a tlačítkem „Sledovat na YouTube“. Odkaz se zadává v Nastavení → YouTube stream.
+
+- **Nastavení je rozdělené do záložek:** Turnaj · Časomíra · Hřiště · Týmy a loga · Zvuk a vzhled · Online a stream · Data. Odkaz na YouTube je v záložce „Online a stream“.
