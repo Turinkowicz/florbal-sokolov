@@ -255,6 +255,26 @@ body.standby .team input.name,body.standby .time,body.standby .mrow input{pointe
 body.tabule .courtbar,body.m-view .courtbar,body.m-overlay .courtbar{display:none!important}
 .ovnow .cn{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
 .ovrow .res small b{font-weight:700}
+
+/* hlavní tlačítko pro obě hřiště a boční nabídka */
+.courtbar{flex-wrap:wrap}
+.courtbar .both{flex:1 0 100%;font-size:18px;padding:12px;font-weight:800}
+#sideBtn{display:none;position:fixed;right:0;top:42%;z-index:90;background:var(--accentbg);color:#fff;border:0;border-radius:12px 0 0 12px;padding:14px 10px;font-size:20px;box-shadow:-2px 2px 10px rgba(0,0,0,.4);cursor:pointer}
+body.two #sideBtn{display:block}
+body.tabule #sideBtn,body.m-view #sideBtn,body.m-overlay #sideBtn,body.standby #sideBtn{display:none!important}
+#sidePanel{position:fixed;top:0;right:0;bottom:0;width:min(330px,90vw);z-index:95;background:var(--panel);border-left:3px solid var(--accentbg);transform:translateX(105%);transition:transform .2s;padding:14px 14px 90px;overflow:auto;box-shadow:-6px 0 24px rgba(0,0,0,.5)}
+#sidePanel.on{transform:none}
+body.tabule #sidePanel,body.m-view #sidePanel,body.m-overlay #sidePanel{display:none}
+#sidePanel .sph{display:flex;justify-content:space-between;align-items:center;margin-bottom:10px;font-size:18px}
+#sidePanel .both{width:100%;font-size:18px;padding:14px;font-weight:800;margin-bottom:12px}
+.sc2{background:var(--panel2);border:2px solid var(--line);border-radius:12px;padding:10px;margin-bottom:10px}
+.sc2.on{border-color:var(--accentbg)}
+.sc2 .nm{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}
+.sc2 .tt{font-size:15px;margin:2px 0}
+.sc2 .tm2{font:800 34px ui-monospace,Consolas,monospace}
+.sc2 .row{margin:8px 0 0}.sc2 .row .btn{flex:1;padding:12px 6px;font-size:16px}
+#prList .pr{display:inline-flex;align-items:center;gap:4px;background:var(--panel2);border:1px solid var(--line);border-radius:999px;padding:3px 4px 3px 12px;margin:3px 4px 0 0}
+#prList .pr button{background:none;border:0;color:var(--mute);cursor:pointer;font-size:14px}
 </style>
 </head>
 <body>
@@ -272,6 +292,8 @@ body.tabule .courtbar,body.m-view .courtbar,body.m-overlay .courtbar{display:non
   <span class="onl" id="onl"></span>
 </header>
 <div id="sbBar"><span id="sbTxt"></span><button class="btn sm primary" id="sbTake">Převzít ovládání</button></div>
+<button id="sideBtn" title="Rychlé ovládání hřišť">⏱<br>Hřiště</button>
+<aside id="sidePanel"><div class="sph"><b>Hřiště</b><button class="btn sm" id="sideX">✕</button></div><div id="sideBody"></div></aside>
 <div id="qrFull" hidden><div class="qf"><div class="qh">FLORBAL SOKOLOV</div><h1>Živé výsledky turnaje</h1><div id="qrBig2"></div><p>Naskenuj telefonem</p><code id="qrUrl"></code><div class="noprint"><button class="btn" id="qrPrint">Tisk</button> <button class="btn primary" id="qrClose">Zavřít</button></div></div></div>
 <div id="oshot"></div>
 <div id="ovl"><div class="t" id="oH"></div><div><div class="s" id="oSH"></div><div class="pn" id="oPH"></div></div><div class="m"><small id="oP"></small><b id="oT"></b></div><div><div class="s" id="oSA"></div><div class="pn" id="oPA"></div></div><div class="t" id="oA"></div></div>
@@ -382,6 +404,9 @@ body.tabule .courtbar,body.m-view .courtbar,body.m-overlay .courtbar{display:non
       <div class="row"><label>Body za prohru</label><input type="number" id="sL" min="0" max="5"></div>
       <div class="row"><label>Místo vyloučení</label><label style="min-width:0"><input type="checkbox" id="sShot" style="width:auto"> nájezd (např. starší elévové)</label></div>
       <p class="hint">Přednastavení kategorií je nahoře na časomíře. Hrací časy jsou orientační, vždy je ověř v propozicích konkrétní soutěže.</p>
+      <div class="row"><label>Předvolby zápasu</label><input class="tn" id="prName" placeholder="název, např. Turnaj 2×15 min"><button class="btn sm primary" id="prSave">💾 Uložit jako předvolbu</button></div>
+      <div id="prList" class="hint"></div>
+      <p class="hint">Předvolba uloží počet třetin, délku třetiny, prodloužení, počet hráčů a vyloučení / nájezd. Najdeš ji v nabídce kategorie nad časomírou.</p>
       <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
       <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
       <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
@@ -2905,11 +2930,51 @@ function setCourt(i){
   renderSelect();renderClock();
   if(MODE==='control'&&!standby&&!timer&&C.rem<=0)checkAuto();
 }
+function toggleCourt(i){
+  if(MODE!=='control'||standby)return;
+  audioOn();const c=K()[i];
+  if(TMR[i]){clearInterval(TMR[i]);TMR[i]=null;save();renderClock()}
+  else if(c.rem>0){if(c===C)cancelAuto();startCourt(i);save();renderClock()}
+}
+function bothState(){
+  const el=K().slice(0,nCourts()).map((c,i)=>({c,i})).filter(x=>x.c.rem>0||TMR[x.i]);
+  return {el,allRun:el.length>0&&el.every(x=>TMR[x.i])};
+}
+function toggleBoth(){
+  if(MODE!=='control'||standby||nCourts()<2)return;
+  audioOn();const {el,allRun}=bothState();
+  for(const {c,i} of el){
+    if(allRun){clearInterval(TMR[i]);TMR[i]=null}
+    else if(!TMR[i]){if(c===C)cancelAuto();startCourt(i)}
+  }
+  save();renderClock();
+}
+function renderSide(){
+  const b=$('#sideBody');if(!b)return;
+  const bs=bothState(),ctl=MODE==='control'&&!standby;
+  const html=(ctl?`<button class="btn both ${bs.allRun?'red':'primary'}" data-both>${bs.allRun?'⏸ Zastavit obě hřiště':'▶ Spustit obě hřiště'}</button>`:'')+
+    K().slice(0,nCourts()).map((c,i)=>{const run=!!TMR[i];
+      return `<div class="sc2${c===C?' on':''}"><div class="nm">Hřiště ${i+1}${(S.stream|0)===i?' · 📺 ve streamu':''}</div>
+      <div class="tt">${esc(c.h)} <b>${c.hs}:${c.as}</b> ${esc(c.a)}</div><div class="tm2">${fmt(c.rem)}${run?' ▶':''}</div>
+      <div class="row">${ctl?`<button class="btn ${run?'red':'primary'}" data-tog="${i}">${run?'⏸ Stop':'▶ Start'}</button>`:''}<button class="btn" data-go="${i}">Otevřít</button></div></div>`}).join('');
+  if(b.dataset.h!==html){b.innerHTML=html;b.dataset.h=html}
+}
+document.addEventListener('click',e=>{
+  const t=e.target.closest&&e.target.closest('[data-both],[data-tog],[data-go]');
+  if(!t)return;
+  if('both' in t.dataset)toggleBoth();
+  else if(t.dataset.tog!=null)toggleCourt(+t.dataset.tog);
+  else if(t.dataset.go!=null){setCourt(+t.dataset.go);$('#sidePanel').classList.remove('on');show('timer')}
+});
+$('#sideBtn').onclick=()=>$('#sidePanel').classList.toggle('on');
+$('#sideX').onclick=()=>$('#sidePanel').classList.remove('on');
 function renderCourts(){
   const bar=$('#courtBar');if(!bar)return;
-  const two=nCourts()===2;bar.hidden=!two;if(!two)return;
-  const ctl=MODE==='control'&&!standby;
-  const html=K().map((c,i)=>{const run=MODE==='control'&&!standby?!!TMR[i]:!!c.run;
+  const two=nCourts()===2;bar.hidden=!two;document.body.classList.toggle('two',two);
+  if(!two){$('#sidePanel').classList.remove('on');return}
+  renderSide();
+  const ctl=MODE==='control'&&!standby,bs=bothState();
+  const html=(ctl?`<button class="btn both ${bs.allRun?'red':'primary'}" data-both>${bs.allRun?'⏸ Zastavit obě hřiště':'▶ Spustit obě hřiště'}</button>`:'')+K().map((c,i)=>{const run=MODE==='control'&&!standby?!!TMR[i]:!!c.run;
     return `<div class="crt${c===C?' on':''}" data-c="${i}"><b>Hřiště ${i+1}</b><span>${esc(c.h)} <b>${c.hs}:${c.as}</b> ${esc(c.a)}</span><span class="ct">${fmt(c.rem)}${run?' ▶':''}</span>${(S.stream|0)===i?'<span class="st">📺 ve streamu</span>':(ctl?`<button class="btn sm" data-stream="${i}">📺 do streamu</button>`:'')}</div>`}).join('');
   if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html}
 }
@@ -3039,7 +3104,7 @@ $('#eOk').onclick=()=>{setRem((+$('#eM').value*60+ +$('#eS').value)*1000);$('#ed
 document.addEventListener('keydown',e=>{
   if(MODE!=='control')return;
   if((e.ctrlKey||e.metaKey)&&e.code==='KeyZ'&&!/INPUT|SELECT|TEXTAREA/.test(e.target.tagName)&&$('#v-timer').classList.contains('on')){e.preventDefault();undoLast();return}
-  if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)&&$('#v-timer').classList.contains('on')){e.preventDefault();start()}
+  if(e.code==='Space'&&!/INPUT|SELECT|TEXTAREA|BUTTON/.test(e.target.tagName)&&$('#v-timer').classList.contains('on')){e.preventDefault();if(e.shiftKey&&nCourts()===2)toggleBoth();else start()}
 });
 $('#to').onclick=()=>{
   clearInterval(toTimer);stop();let left=30;
@@ -3447,18 +3512,37 @@ const CATS={
   sz:{n:'Starší žáci (U15) · 5+1 · vyloučení',periods:3,len:12,pl:5,mode:'pen'},
   dd:{n:'Dorost a dospělí · 5+1 · 3×20 min',periods:3,len:20,pl:5,mode:'pen'}
 };
+const userCats=()=>Object.fromEntries((S.set.presets||[]).map(p=>['u:'+p.id,p]));
+const allCats=()=>({...CATS,...userCats()});
 function renderCat(){
   const sel=$('#catSel');if(!sel)return;
-  sel.innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('');
-  sel.value=CATS[S.set.cat]?S.set.cat:'custom';
+  const up=S.set.presets||[];
+  sel.innerHTML=Object.entries(CATS).map(([k,v])=>`<option value="${k}">${esc(v.n)}</option>`).join('')+
+    (up.length?'<optgroup label="Moje předvolby">'+up.map(p=>`<option value="u:${p.id}">★ ${esc(p.n)}</option>`).join('')+'</optgroup>':'');
+  sel.value=allCats()[S.set.cat]?S.set.cat:'custom';
+  const l=$('#prList');if(l)l.innerHTML=up.length?'Moje předvolby: '+up.map(p=>`<span class="pr">★ ${esc(p.n)} <small>(${p.periods}×${p.len} min)</small><button data-prdel="${p.id}" title="Smazat">✕</button></span>`).join(''):'Zatím žádná vlastní předvolba.';
 }
 function applyCat(k){
-  const c=CATS[k];S.set.cat=k;
-  if(k!=='custom'){S.set.periods=c.periods;S.set.len=c.len;S.set.pl=c.pl;S.set.mode=c.mode;
+  const c=allCats()[k];if(!c)return;S.set.cat=k;
+  if(k!=='custom'){S.set.periods=c.periods;S.set.len=c.len;S.set.pl=c.pl;S.set.mode=c.mode;if(c.ot)S.set.ot=c.ot;
     if(!timer&&C.per<=S.set.periods)C.rem=perLen(C.per)}
   save();renderAll();
 }
 $('#catSel').onchange=e=>applyCat(e.target.value);
+$('#prSave').onclick=()=>{
+  const n=$('#prName').value.trim().slice(0,40);
+  if(!n){$('#prName').focus();return}
+  const q=S.set,pr=S.set.presets=S.set.presets||[];
+  const o={n,periods:q.periods,len:q.len,ot:q.ot,pl:PL(),mode:q.mode==='shot'?'shot':'pen'};
+  const ex=pr.find(x=>x.n.toLowerCase()===n.toLowerCase());
+  if(ex)Object.assign(ex,o);else pr.push({id:Math.random().toString(36).slice(2,8),...o});
+  const id=(ex||pr[pr.length-1]).id;
+  $('#prName').value='';S.set.cat='u:'+id;save();renderAll();
+};
+document.addEventListener('click',e=>{
+  const d=e.target.dataset&&e.target.dataset.prdel;if(!d)return;
+  S.set.presets=(S.set.presets||[]).filter(x=>x.id!==d);if(S.set.cat==='u:'+d)S.set.cat='custom';save();renderAll();
+});
 let shotKey='';
 function renderShot(){
   $('#board').classList.toggle('shotmode',S.set.mode==='shot');
