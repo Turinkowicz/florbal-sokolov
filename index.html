@@ -2,7 +2,7 @@
 <html lang="cs">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Florbal – časomíra a tabulky</title>
 <script src="config.js"></script>
 <meta name="claude:search" content="Aplikace pro florbalový turnaj: časomíra s třetinami, tabule se skóre a výsledkové tabulky pro dvě skupiny (A a B) s rozpisem zápasů. Dá se upravit názvy týmů, délka třetin a body za výhru. Tmavý vzhled jako sportovní scoreboard.">
@@ -150,6 +150,60 @@ body.tabule .team input.name{font-size:clamp(22px,4vw,56px)}
 body.tabule .goals{font-size:clamp(120px,28vw,420px)}
 body.tabule .time{font-size:clamp(80px,16vw,260px)}
 @media(max-width:620px){.groups{grid-template-columns:1fr}.score{grid-template-columns:1fr 1fr}.clock{grid-column:1/-1;order:-1}.mrow{grid-template-columns:1fr auto 1fr}.mrow .pl{grid-column:1/-1}}
+@media(max-width:620px){
+html,body{overflow-x:hidden}
+main{padding:10px 10px 84px}
+header{padding:8px 12px;gap:8px}
+header h1{font-size:15px;gap:8px}
+.logo{height:30px}
+nav{position:fixed;left:0;right:0;bottom:0;z-index:60;background:var(--panel);border-top:3px solid var(--accentbg);justify-content:space-around;padding:4px 2px calc(4px + env(safe-area-inset-bottom));gap:0}
+nav button{flex:1;min-width:0;padding:8px 2px;font-size:12px;line-height:1.15;border-radius:8px}
+.card{padding:12px}
+.card h2{font-size:18px}
+.board{padding:12px;border-radius:12px}
+.pick{gap:8px}.pick select{flex:1 1 100%;min-width:0}.pick #tabBtn{flex:1 1 100%}
+.score{gap:8px}
+.team input.name{font-size:17px;padding:4px}
+.goals{font-size:calc(96px*var(--k,1))}
+.time{font-size:calc(64px*var(--k,1));letter-spacing:0}
+.gbtn{gap:6px}.gbtn .btn{flex:1;min-width:0;padding:12px 6px;font-size:20px;white-space:nowrap}
+.pbtn{gap:4px}.pbtn .btn{padding:7px 9px;font-size:14px}.pbtn input{width:48px;padding:6px 4px}
+.pens{gap:4px}.pen{font-size:18px;padding:3px 8px}
+.onice{font-size:20px}
+.shotbar{font-size:20px;padding:6px 10px}
+.ctrl{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:14px}
+.ctrl .btn{min-width:0;padding:11px 4px;font-size:14px}
+.ctrl #startBtn{grid-column:1/-1;font-size:22px;padding:15px;min-width:0}
+.ctrl #to,.ctrl #save,.ctrl #newG{grid-column:1/-1}
+.timeout{font-size:22px}
+.next{font-size:13px;margin-bottom:10px}
+.row label{min-width:0;flex:1 1 100%}
+.row input.tn{min-width:0}
+.set{grid-template-columns:1fr}
+.groups{grid-template-columns:1fr}
+.mrow .h,.mrow .a{font-size:15px}
+#guideFr{height:calc(100vh - 160px)!important}
+body.tabule main{padding:6px}
+}
+@media(max-width:620px) and (orientation:landscape){
+.score{grid-template-columns:1fr auto 1fr}.clock{order:0;grid-column:auto}
+.goals{font-size:calc(70px*var(--k,1))}.time{font-size:calc(50px*var(--k,1))}
+}
+@media(max-width:620px){
+#v-sched table:has(#schedRows) thead{display:none}
+#schedRows,#schedRows tr{display:block}
+#schedRows tr{display:grid;grid-template-columns:84px 64px 1fr auto;gap:6px;align-items:center;padding:10px 0;border-bottom:1px solid var(--line)}
+#schedRows td{display:block;border:0;padding:0}
+#schedRows td:nth-child(1){grid-column:1;grid-row:1}
+#schedRows td:nth-child(2){grid-column:2;grid-row:1}
+#schedRows td:nth-child(5){grid-column:3;grid-row:1;text-align:right}
+#schedRows td:nth-child(6){grid-column:4;grid-row:1}
+#schedRows td:nth-child(3){grid-column:1/-1;grid-row:2}
+#schedRows td:nth-child(4){grid-column:1/-1;grid-row:3}
+#schedRows td:only-child{grid-column:1/-1}
+#pdfFile{max-width:100%}
+#poRows input{width:70px!important}
+}
 </style>
 </head>
 <body>
