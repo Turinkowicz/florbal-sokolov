@@ -430,6 +430,7 @@ body.m-overlay #oil.on{display:block;position:fixed;left:50%;top:46%;transform:t
       <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
       <div class="row"><label>Datum turnaje</label><input type="date" id="sDate" style="width:auto"><span class="hint">odpočty „za N min“ se počítají k tomuto dni</span></div>
       <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
+      <div class="row"><label>Skupiny a hřiště</label><select id="sCmap" style="width:auto"><option value="ab">Skupina A → hřiště 1, skupina B → hřiště 2</option><option value="ba">Skupina A → hřiště 2, skupina B → hřiště 1</option><option value="any">Bez rozdělení (nejbližší zápas na kterékoli hřiště)</option></select></div>
       <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
       <div class="row"><label>Při shodě bodů</label><label style="min-width:0"><input type="checkbox" id="sH2h" style="width:auto"> rozhodují vzájemné zápasy</label></div>
       <div class="row"><label>Každý s každým</label><label style="min-width:0"><input type="checkbox" id="sDouble" style="width:auto"> hrát dvakrát (doma/venku)</label></div>
@@ -3184,11 +3185,19 @@ function whenInfo(t){
 }
 function matchLabel(m){return isPo(m)?`${poLabel(m.r)}: ${poNames(m).join(' – ')}`:`${tName(m.g,m.h)} – ${tName(m.g,m.a)}`}
 /* správný další zápas pro dané hřiště: nehraje se, nevysílá se jinde a tým nehraje na druhém hřišti */
+const CMAP=()=>S.set.cmap||'ab';
+function courtGroup(i){const m=CMAP();return m==='any'||nCourts()!==2?null:(m==='ab'?(i===0?'A':'B'):(i===0?'B':'A'))}
+function courtOfGroup(g){if(nCourts()!==2||CMAP()==='any')return 0;return courtGroup(0)===g?1:2}
 function nextFor(i){
   const ks=K(),n=nCourts(),oth=n===2?ks[1-i]:null,used=usedMids();
   const busy=new Set();
   if(oth&&oth.mid){const m=findMatch(oth.mid);if(m&&m.hs==null)mTeams(m).forEach(x=>busy.add(x))}
   let list=ovSorted().filter(m=>m.hs==null&&!used.has(m.id)&&!mTeams(m).some(x=>busy.has(x)));
+  const cg=n===2?courtGroup(i):null; // každá skupina hraje na svém hřišti
+  if(cg){
+    const both=groupDone('A')&&groupDone('B');
+    list=list.filter(m=>isPo(m)?both:m.g===cg);
+  }else
   // druhé (nižší) hřiště také čeká na zápas: první v pořadí patří jemu, ten druhý zápas se nesmí překrývat týmy
   if(oth&&!oth.mid&&1-i<i){const f=list[0];if(f){const ft=mTeams(f);list=list.filter(m=>m!==f&&!mTeams(m).some(x=>ft.includes(x)))}}
   return list[0]||null;
@@ -3265,7 +3274,7 @@ function renderOver(){
   const rows=ms.filter(m=>ovFilter==='all'||(ovFilter==='next'&&m.hs==null)||(ovFilter==='done'&&m.hs!=null)||(ovFilter==='fav'&&involves(m)));
   $('#ovList').innerHTML=rows.length?rows.map(m=>{
     const [h,a]=mTeams(m),cj=liveKnown()?courtOf(m):-1,live=cj>=0,lc=live?K()[cj]:null,done=m.hs!=null;
-    return `<div class="ovrow${involves(m)?' fav':''}${live?' live':''}${done?' done':''}"><span class="tm">${m.t?esc(m.t):'&nbsp;'}<small>${isPo(m)?poLabel(m.r):'sk. '+m.g}</small></span><span class="h">${esc(h)}</span><span class="res">${live?`${lc.hs}:${lc.as}<small>● živě${nCourts()===2?' · hř. '+(cj+1):''}</small>`:done?`${m.hs}:${m.as}`:'–'}</span><span class="a">${esc(a)}</span></div>`}).join(''):'<p class="hint">Nic k zobrazení.</p>';
+    return `<div class="ovrow${involves(m)?' fav':''}${live?' live':''}${done?' done':''}"><span class="tm">${m.t?esc(m.t):'&nbsp;'}<small>${isPo(m)?poLabel(m.r):'sk. '+m.g}${!isPo(m)&&courtOfGroup(m.g)?' · hř. '+courtOfGroup(m.g):''}</small></span><span class="h">${esc(h)}</span><span class="res">${live?`${lc.hs}:${lc.as}<small>● živě${nCourts()===2?' · hř. '+(cj+1):''}</small>`:done?`${m.hs}:${m.as}`:'–'}</span><span class="a">${esc(a)}</span></div>`}).join(''):'<p class="hint">Nic k zobrazení.</p>';
   renderOverNow(1);
 }
 $('#favSel').onchange=e=>{favId=e.target.value;try{localStorage.setItem('florbal-fav',favId)}catch(err){}renderOver()};
@@ -3347,7 +3356,7 @@ function renderSetup(){
   const s=S.set;
   $('#sPer').value=s.periods;$('#sLen').value=s.len;$('#sOt').value=s.ot;
   $('#sPl').value=PL();$('#sShot').checked=s.mode==='shot';$('#sH2h').checked=s.h2h!==false;$('#sSnd').value=s.snd||'horn';$('#sVol').value=s.vol??80;$('#sVolV').textContent=(s.vol??80)+' %';$('#sTheme').value=s.theme||'dark';$('#sFs').value=s.fs||100;$('#sFsV').textContent=(s.fs||100)+' %';
-  $('#sDate').value=s.date||'';$('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
+  $('#sCmap').value=s.cmap||'ab';$('#sDate').value=s.date||'';$('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
   for(const g of ['A','B']){
     $('#teams'+g).innerHTML=`<h2>Skupina ${g}</h2>
       <div class="row"><label>Název skupiny</label><input class="tn" data-g="${g}" data-gname value="${esc(S.groups[g].name)}"></div>
@@ -3362,6 +3371,7 @@ for(const [id,k,min,max] of [['sPer','periods',1,5],['sLen','len',1,60],['sOt','
 function applyLook(){document.body.classList.toggle('light',S.set.theme==='light');document.body.style.setProperty('--k',(S.set.fs||100)/100)}
 $('#sShot').onchange=e=>{S.set.mode=e.target.checked?'shot':'pen';S.set.cat='custom';save();renderAll()};
 $('#sPl').onchange=e=>{S.set.cat='custom';S.set.pl=Math.min(6,Math.max(2,+e.target.value||3));save();renderClock()};
+$('#sCmap').onchange=e=>{S.set.cmap=e.target.value;save();renderNext();renderOver();renderSelect()};
 $('#sDate').onchange=e=>{S.set.date=e.target.value||'';save();renderNext();renderOver()};
 $('#sCourts').onchange=e=>{S.set.courts=+e.target.value===2?2:1;if(S.set.courts===1)setCourt(0);save();renderCourts();renderOver()};
 $('#sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
