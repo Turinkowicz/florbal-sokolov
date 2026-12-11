@@ -235,6 +235,19 @@ body.standby #sbBar{display:flex;position:sticky;top:0;z-index:80;gap:10px;align
 body.standby .pick,body.standby .ctrl,body.standby .gbtn,body.standby .pbtn,body.standby .timeout,body.standby .pen button,body.standby #nextBox,body.standby .shotbar button,body.standby .mrow .pl,body.standby #autoBox{display:none!important}
 body.standby .team input.name,body.standby .time,body.standby .mrow input{pointer-events:none}
 #refOut{background:var(--panel2);border:1px solid var(--line);border-radius:8px;padding:8px;font-size:12px;overflow:auto;user-select:all;white-space:pre-wrap}
+
+/* dvě hřiště */
+.courtbar{display:flex;gap:8px;margin:0 0 12px}
+.courtbar[hidden]{display:none}
+.crt{flex:1;min-width:0;background:var(--panel);border:2px solid var(--line);border-radius:12px;padding:8px 10px;display:flex;flex-direction:column;gap:2px;cursor:pointer;font-size:14px}
+.crt.on{border-color:var(--accentbg);background:var(--panel2)}
+.crt>b{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px}.crt.on>b{color:var(--accent)}
+.crt span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.crt .ct{font:700 20px ui-monospace,Consolas,monospace}
+.crt .st{color:var(--accent);font-weight:700;font-size:12px}
+body.tabule .courtbar,body.m-view .courtbar,body.m-overlay .courtbar{display:none!important}
+.ovnow .cn{font-size:12px;color:var(--mute);text-transform:uppercase;letter-spacing:1px;margin-bottom:2px}
+.ovrow .res small b{font-weight:700}
 </style>
 </head>
 <body>
@@ -256,6 +269,7 @@ body.standby .team input.name,body.standby .time,body.standby .mrow input{pointe
 <div id="ovl"><div class="t" id="oH"></div><div><div class="s" id="oSH"></div><div class="pn" id="oPH"></div></div><div class="m"><small id="oP"></small><b id="oT"></b></div><div><div class="s" id="oSA"></div><div class="pn" id="oPA"></div></div><div class="t" id="oA"></div></div>
 <main>
 <section class="view on" id="v-timer">
+  <div class="courtbar" id="courtBar" hidden></div>
   <div class="board" id="board">
     <div class="pick">
       <select id="matchSel"></select>
@@ -361,6 +375,7 @@ body.standby .team input.name,body.standby .time,body.standby .mrow input{pointe
       <div class="row"><label>Místo vyloučení</label><label style="min-width:0"><input type="checkbox" id="sShot" style="width:auto"> nájezd (např. starší elévové)</label></div>
       <p class="hint">Přednastavení kategorií je nahoře na časomíře. Hrací časy jsou orientační, vždy je ověř v propozicích konkrétní soutěže.</p>
       <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
+      <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
       <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
       <div class="row"><label>Při shodě bodů</label><label style="min-width:0"><input type="checkbox" id="sH2h" style="width:auto"> rozhodují vzájemné zápasy</label></div>
       <div class="row"><label>Každý s každým</label><label style="min-width:0"><input type="checkbox" id="sDouble" style="width:auto"> hrát dvakrát (doma/venku)</label></div>
@@ -391,7 +406,10 @@ body.standby .team input.name,body.standby .time,body.standby .mrow input{pointe
         <h3>Odkazy</h3>
         <div class="row"><label>Diváci (telefon)</label><input class="tn" id="lkView" readonly></div>
         <div class="row"><label>Velká tabule (TV)</label><input class="tn" id="lkBoard" readonly></div>
-        <div class="row"><label>OBS překryv</label><input class="tn" id="lkOvl" readonly></div>
+        <div class="row"><label>OBS překryv (dle výběru streamu)</label><input class="tn" id="lkOvl" readonly></div>
+        <div class="row"><label>OBS překryv – hřiště 1</label><input class="tn" id="lkOvl1" readonly></div>
+        <div class="row"><label>OBS překryv – hřiště 2</label><input class="tn" id="lkOvl2" readonly></div>
+        <div class="row"><label>Tabule – hřiště 1 / 2</label><input class="tn" id="lkB1" readonly><input class="tn" id="lkB2" readonly></div>
         <div class="row"><label>Adresa aplikace</label><input class="tn" id="pubUrl" placeholder="https://TVUJ-UCET.github.io/florbal/"></div>
         <p class="hint">U hostované verze se doplní sama. V desktopové aplikaci sem vlož adresu z GitHub Pages, ať odkazy a QR kód vedou na web.</p>
         <div class="qrrow"><div id="qrBox"></div><div><button class="btn primary" id="qrBig">QR kód na celou obrazovku / tisk</button><p class="hint">Rodiče ho naskenují telefonem a uvidí živé skóre i tabulky.</p></div></div>
@@ -2717,6 +2735,7 @@ const CFG=window.FLORBAL_CFG&&window.FLORBAL_CFG.dbUrl&&window.FLORBAL_CFG.apiKe
 const _q=new URLSearchParams(location.search).get('mode');
 const MODE=_q==='view'?'view':_q==='overlay'?'overlay':'control';
 const BOARD=new URLSearchParams(location.search).get('board')==='1';
+const PIN=+(new URLSearchParams(location.search).get('court'))||0;
 let uid=1;const nid=()=>'t'+(uid++)+Math.random().toString(36).slice(2,5);
 
 function defaults(){
@@ -2753,7 +2772,7 @@ function genPlayoff(times){
 }
 /* ---------- rozpis ---------- */
 function syncMatches(){
-  if(S.set.custom){const ok=new Set(['A','B'].flatMap(g=>S.groups[g].teams.map(t=>t.id)));S.matches=S.matches.filter(m=>ok.has(m.h)&&ok.has(m.a));if(!findMatch(S.cur.mid))S.cur.mid='';return}
+  if(S.set.custom){const ok=new Set(['A','B'].flatMap(g=>S.groups[g].teams.map(t=>t.id)));S.matches=S.matches.filter(m=>ok.has(m.h)&&ok.has(m.a));for(const c of [S.cur,S.cur2])if(c&&!findMatch(c.mid))c.mid='';return}
   const old=new Map(S.matches.map(m=>[m.g+m.h+'|'+m.a,m]));
   const out=[];
   for(const g of ['A','B']){
@@ -2766,7 +2785,7 @@ function syncMatches(){
     if(S.set.dbl)for(const r of rounds)for(const [h,a] of r)out.push(old.get(g+a.id+'|'+h.id)||{id:'m'+g+a.id+h.id,g,h:a.id,a:h.id,hs:null,as:null});
   }
   S.matches=out;
-  if(S.cur.mid&&!out.find(m=>m.id===S.cur.mid)&&!S.playoff.find(m=>m.id===S.cur.mid))S.cur.mid='';
+  for(const c of [S.cur,S.cur2])if(c&&c.mid&&!out.find(m=>m.id===c.mid)&&!S.playoff.find(m=>m.id===c.mid))c.mid='';
 }
 function roundRobin(teams){
   let t=teams.slice();if(t.length%2)t.push(null);
@@ -2855,7 +2874,43 @@ $('#groups').addEventListener('click',e=>{
 });
 
 /* ---------- časomíra ---------- */
-const C=S.cur;C.pen=C.pen||[];let timer=null,last=0,toTimer=null,standby=false,autoT=null;
+/* dvě hřiště: každé má vlastní stav (S.cur, S.cur2), časovač, zpět a odpočty */
+const K=()=>[S.cur,S.cur2];
+function ensureCourts(){
+  if(!S.cur2)S.cur2={mid:'',h:'Domácí',a:'Hosté',hs:0,as:0,per:1,rem:S.set.len*60000,pen:[]};
+  S.cur.pen=S.cur.pen||[];S.cur2.pen=S.cur2.pen||[];
+}
+ensureCourts();
+const nCourts=()=>S.set.courts===2?2:1;
+let ci=0,C=S.cur,standby=false;
+const TMR=[null,null],UNDO=[[],[]],TT=[null,null],AT=[null,null];
+for(const [n,arr] of [['timer',TMR],['undo',UNDO],['toTimer',TT],['autoT',AT]])
+  Object.defineProperty(window,n,{get(){return arr[ci]},set(v){arr[ci]=v},configurable:true});
+const usedMids=()=>new Set(K().slice(0,nCourts()).map(c=>c.mid).filter(Boolean));
+function stopAll(){TMR.forEach((t,i)=>{clearInterval(t);TMR[i]=null});TT.forEach((t,i)=>{clearInterval(t);TT[i]=null});AT.forEach((t,i)=>{clearInterval(t);AT[i]=null})}
+function setCourt(i){
+  if(i<0||i>=nCourts())i=0;
+  if(K()[i]===C)return;
+  cancelAuto();clearInterval(toTimer);toTimer=null;$('#toBox').textContent='';
+  ci=i;C=K()[i];penKey='';shotKey='';
+  $('#nameH').value=C.h;$('#nameA').value=C.a;$('#undoBtn').disabled=!undo.length;
+  renderSelect();renderClock();
+  if(MODE==='control'&&!standby&&!timer&&C.rem<=0)checkAuto();
+}
+function renderCourts(){
+  const bar=$('#courtBar');if(!bar)return;
+  const two=nCourts()===2;bar.hidden=!two;if(!two)return;
+  const ctl=MODE==='control'&&!standby;
+  const html=K().map((c,i)=>{const run=MODE==='control'&&!standby?!!TMR[i]:!!c.run;
+    return `<div class="crt${c===C?' on':''}" data-c="${i}"><b>Hřiště ${i+1}</b><span>${esc(c.h)} <b>${c.hs}:${c.as}</b> ${esc(c.a)}</span><span class="ct">${fmt(c.rem)}${run?' ▶':''}</span>${(S.stream|0)===i?'<span class="st">📺 ve streamu</span>':(ctl?`<button class="btn sm" data-stream="${i}">📺 do streamu</button>`:'')}</div>`}).join('');
+  if(bar.dataset.h!==html){bar.innerHTML=html;bar.dataset.h=html}
+}
+$('#courtBar').addEventListener('click',e=>{
+  const st=e.target.closest('[data-stream]');
+  if(st){S.stream=+st.dataset.stream;save();renderCourts();return}
+  const c=e.target.closest('.crt');if(c)setCourt(+c.dataset.c);
+});
+
 const fmt=ms=>{const s=Math.ceil(ms/1000);return String(Math.floor(s/60)).padStart(2,'0')+':'+String(s%60).padStart(2,'0')};
 const perLen=p=>(p>S.set.periods?S.set.ot:S.set.len)*60000;
 const perName=p=>p>S.set.periods?(p-S.set.periods>1?`Prodloužení ${p-S.set.periods}`:'Prodloužení'):`${p}. třetina`;
@@ -2887,7 +2942,6 @@ function goalFor(side){
   const p=nPen(o)>nPen(side)?C.pen.find(x=>x.side===o&&x.kind==='min'):null;
   if(p){p.rem-=120000;if(p.rem<=0)C.pen=C.pen.filter(x=>x!==p)}
 }
-let undo=[];
 function snap(){undo.push(JSON.stringify({hs:C.hs,as:C.as,pen:C.pen,rem:C.rem,shot:C.shot||null}));if(undo.length>40)undo.shift();$('#undoBtn').disabled=false}
 function undoLast(){
   const x=undo.pop();$('#undoBtn').disabled=!undo.length;if(!x)return;
@@ -2922,7 +2976,7 @@ function renderClock(){renderPens();renderIce();renderShot();fitNames();
   $('#gH').textContent=C.hs;$('#gA').textContent=C.as;
   $('#startBtn').textContent=timer?'⏸ Stop':'▶ Start';
   $('#startBtn').className='btn '+(timer?'red':'primary');
-  renderOverNow();
+  renderCourts();renderOverNow();
 }
 let AC=null;
 function audioOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
@@ -2949,12 +3003,12 @@ function start(){
   if(timer)return stop();
   if(C.rem<=0)return;
   cancelAuto();
-  last=performance.now();
-  timer=setInterval(()=>{
-    const n=performance.now(),d=n-last;C.rem-=d;last=n;
-    C.pen.forEach(p=>p.rem-=d);C.pen=C.pen.filter(p=>p.rem>0);
-    if(C.rem<=0){C.rem=0;stop();beep();checkAuto();}
-    renderClock();
+  const c=C,i=ci;let last=performance.now();
+  TMR[i]=setInterval(()=>{
+    const n=performance.now(),d=n-last;c.rem-=d;last=n;
+    c.pen.forEach(p=>p.rem-=d);c.pen=c.pen.filter(p=>p.rem>0);
+    if(c.rem<=0){c.rem=0;clearInterval(TMR[i]);TMR[i]=null;save();beep();if(c===C)checkAuto()}
+    if(c===C)renderClock();else renderCourts();
   },100);
   save();renderClock();
 }
@@ -2985,7 +3039,7 @@ const toMin=t=>{const m=/^(\d{1,2})[:.](\d{2})/.exec((t||'').trim());return m?+m
 const fromMin=k=>{k=((k%1440)+1440)%1440;return String(Math.floor(k/60)).padStart(2,'0')+':'+String(k%60).padStart(2,'0')};
 function matchLabel(m){return isPo(m)?`${poLabel(m.r)}: ${poNames(m).join(' – ')}`:`${tName(m.g,m.h)} – ${tName(m.g,m.a)}`}
 function renderNext(){
-  const nx=[...S.matches,...S.playoff].find(m=>m.hs==null&&m.id!==C.mid&&toMin(m.t)!=null);
+  const nx=[...S.matches,...S.playoff].find(m=>m.hs==null&&!usedMids().has(m.id)&&toMin(m.t)!=null);
   const box=$('#nextBox');
   if(!nx){box.innerHTML='';box.className='next';return}
   const d=new Date(),diff=toMin(nx.t)-(d.getHours()*60+d.getMinutes());
@@ -2994,7 +3048,7 @@ function renderNext(){
     <button class="btn sm" data-shift="-5">−5 min</button><button class="btn sm" data-shift="5">+5 min</button><button class="btn sm" data-shift="${diff<0?-diff:0}" ${diff<0?'':'hidden'}>Posunout rozpis na teď</button>`;
 }
 function shiftTimes(d){
-  for(const m of [...S.matches,...S.playoff])if(m.hs==null&&m.id!==C.mid&&toMin(m.t)!=null)m.t=fromMin(toMin(m.t)+d);
+  for(const m of [...S.matches,...S.playoff])if(m.hs==null&&!usedMids().has(m.id)&&toMin(m.t)!=null)m.t=fromMin(toMin(m.t)+d);
   save();renderTables();renderSelect();renderNext();
 }
 document.addEventListener('click',e=>{const d=e.target.dataset.shift;if(d!=null&&d!=='0')shiftTimes(+d)});
@@ -3010,16 +3064,22 @@ function ovSorted(){
     const a=toMin(x.m.t),b=toMin(y.m.t);
     if(a!=null&&b!=null&&a!==b)return a-b;return x.i-y.i}).map(x=>x.m);
 }
+let ovKey='';
+function courtOf(m){return m.hs!=null?-1:K().findIndex((c,i)=>i<nCourts()&&c.mid===m.id)}
 function renderOverNow(){
   const box=$('#ovNow');if(!box||!$('#v-over').classList.contains('on'))return;
+  const mk=K().slice(0,nCourts()).map(c=>c.mid+'|'+c.hs+':'+c.as).join(),first=mk!==ovKey;ovKey=mk;
+  if(first&&arguments[0]!==1){renderOver();return}
   if(!liveKnown()){box.innerHTML='<div class="ovnow"><div class="st">Čekám na začátek přenosu…</div></div>';return}
-  const pn=side=>C.pen.filter(p=>p.side===side).map(p=>(p.num!==''?'#'+p.num+' ':'')+fmt(p.rem)).join(' · ');
-  const pens=[pn('h')?esc(C.h)+': '+pn('h'):'',pn('a')?esc(C.a)+': '+pn('a'):''].filter(Boolean).join(' &nbsp;|&nbsp; ');
-  box.innerHTML=`<div class="ovnow"><div class="st live">● Živě · ${esc(perName(C.per))}</div>
-    <div class="sc"><span>${esc(C.h)}</span><b>${C.hs}:${C.as}</b><span>${esc(C.a)}</span></div>
-    <div class="tm">${fmt(C.rem)}</div>
-    ${C.shot?`<div class="sh">⚑ NÁJEZD · ${esc(C.shot.side==='h'?C.h:C.a)}${C.shot.num?' #'+esc(C.shot.num):''}</div>`:''}
-    ${pens?`<div class="pn">Vyloučení: ${pens}</div>`:''}</div>`;
+  const card=(c,i)=>{
+    const pn=side=>c.pen.filter(p=>p.side===side).map(p=>(p.num!==''?'#'+p.num+' ':'')+fmt(p.rem)).join(' · ');
+    const pens=[pn('h')?esc(c.h)+': '+pn('h'):'',pn('a')?esc(c.a)+': '+pn('a'):''].filter(Boolean).join(' &nbsp;|&nbsp; ');
+    return `<div class="ovnow">${nCourts()===2?`<div class="cn">Hřiště ${i+1}</div>`:''}<div class="st live">● Živě · ${esc(perName(c.per))}</div>
+    <div class="sc"><span>${esc(c.h)}</span><b>${c.hs}:${c.as}</b><span>${esc(c.a)}</span></div>
+    <div class="tm">${fmt(c.rem)}</div>
+    ${c.shot?`<div class="sh">⚑ NÁJEZD · ${esc(c.shot.side==='h'?c.h:c.a)}${c.shot.num?' #'+esc(c.shot.num):''}</div>`:''}
+    ${pens?`<div class="pn">Vyloučení: ${pens}</div>`:''}</div>`};
+  box.innerHTML=K().slice(0,nCourts()).map(card).join('');
 }
 function renderOver(){
   const sel=$('#favSel');if(!sel)return;
@@ -3037,7 +3097,7 @@ function renderOver(){
     fh=`<div><b>${esc(fav.name)}</b> · ${esc(S.groups[fav.g].name)}: <b>${i+1}. místo</b> · ${x.b} b · skóre ${x.gf}:${x.ga} · odehráno ${x.z}</div>`;
     const nx=ms.find(m=>m.hs==null&&involves(m));
     if(nx){
-      const t=toMin(nx.t),diff=t==null?null:t-nowM,[h,a]=mTeams(nx),isLive=liveKnown()&&nx.id===C.mid;
+      const t=toMin(nx.t),diff=t==null?null:t-nowM,[h,a]=mTeams(nx),isLive=liveKnown()&&courtOf(nx)>=0;
       fh+=`<div class="ovnext">${isLive?'<b>Právě se hraje:</b>':'Další zápas:'} ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(h)} – ${esc(a)}${isLive||diff==null?'':diff>=0?` · <b>za ${diff} min</b>`:` · <b class="late">mělo začít před ${-diff} min</b>`}</div>`;
     }else fh+='<div class="ovnext">Všechny zápasy týmu jsou odehrané 🎉</div>';
   }else fh='<p class="hint">Vyber svůj tým – ukážeme jeho další zápas a zvýrazníme ho v rozpisu. Volba se zapamatuje v tomto telefonu.</p>';
@@ -3046,9 +3106,9 @@ function renderOver(){
   if(ovFilter==='fav'&&!fav)ovFilter='all';
   const rows=ms.filter(m=>ovFilter==='all'||(ovFilter==='next'&&m.hs==null)||(ovFilter==='done'&&m.hs!=null)||(ovFilter==='fav'&&involves(m)));
   $('#ovList').innerHTML=rows.length?rows.map(m=>{
-    const [h,a]=mTeams(m),live=liveKnown()&&m.id===C.mid&&m.hs==null,done=m.hs!=null;
-    return `<div class="ovrow${involves(m)?' fav':''}${live?' live':''}${done?' done':''}"><span class="tm">${m.t?esc(m.t):'&nbsp;'}<small>${isPo(m)?poLabel(m.r):'sk. '+m.g}</small></span><span class="h">${esc(h)}</span><span class="res">${live?`${C.hs}:${C.as}<small>● živě</small>`:done?`${m.hs}:${m.as}`:'–'}</span><span class="a">${esc(a)}</span></div>`}).join(''):'<p class="hint">Nic k zobrazení.</p>';
-  renderOverNow();
+    const [h,a]=mTeams(m),cj=liveKnown()?courtOf(m):-1,live=cj>=0,lc=live?K()[cj]:null,done=m.hs!=null;
+    return `<div class="ovrow${involves(m)?' fav':''}${live?' live':''}${done?' done':''}"><span class="tm">${m.t?esc(m.t):'&nbsp;'}<small>${isPo(m)?poLabel(m.r):'sk. '+m.g}</small></span><span class="h">${esc(h)}</span><span class="res">${live?`${lc.hs}:${lc.as}<small>● živě${nCourts()===2?' · hř. '+(cj+1):''}</small>`:done?`${m.hs}:${m.as}`:'–'}</span><span class="a">${esc(a)}</span></div>`}).join(''):'<p class="hint">Nic k zobrazení.</p>';
+  renderOverNow(1);
 }
 $('#favSel').onchange=e=>{favId=e.target.value;try{localStorage.setItem('florbal-fav',favId)}catch(err){}renderOver()};
 $('#ovChips').addEventListener('click',e=>{if(e.target.dataset.f){ovFilter=e.target.dataset.f;renderOver()}});
@@ -3065,6 +3125,7 @@ function renderSelect(){
   $('#matchSel').innerHTML=h;$('#matchSel').value=C.mid||'';renderNext();
 }
 function loadMatch(id){
+  if(id&&nCourts()===2){const j=K().findIndex((c,i)=>i<2&&c.mid===id);if(j>=0&&K()[j]!==C){setCourt(j);return}}
   cancelAuto();stop();C.pen=[];C.shot=null;undo=[];C.mid=id;const m=findMatch(id);
   if(m){[C.h,C.a]=isPo(m)?poNames(m):[tName(m.g,m.h),tName(m.g,m.a)];C.hs=m.hs??0;C.as=m.as??0;}
   C.per=1;C.rem=perLen(1);
@@ -3081,7 +3142,8 @@ function saveResult(auto){
   if(!m){$('#toBox').textContent='Nejdřív vyber zápas ze skupiny.';setTimeout(()=>$('#toBox').textContent='',2500);return}
   cancelAuto();
   m.hs=C.hs;m.as=C.as;C.pen=[];C.shot=null;undo=[];stop();
-  const next=[...S.matches,...S.playoff].find(x=>x.hs==null);
+  const oth=nCourts()===2?K()[1-ci].mid:'';
+  const next=[...S.matches,...S.playoff].find(x=>x.hs==null&&x.id!==oth);
   renderTables();
   if(next)loadMatch(next.id);else{C.mid='';newGame(true)}
   renderSelect();
@@ -3123,7 +3185,7 @@ function renderSetup(){
   const s=S.set;
   $('#sPer').value=s.periods;$('#sLen').value=s.len;$('#sOt').value=s.ot;
   $('#sPl').value=PL();$('#sShot').checked=s.mode==='shot';$('#sH2h').checked=s.h2h!==false;$('#sSnd').value=s.snd||'horn';$('#sVol').value=s.vol??80;$('#sVolV').textContent=(s.vol??80)+' %';$('#sTheme').value=s.theme||'dark';$('#sFs').value=s.fs||100;$('#sFsV').textContent=(s.fs||100)+' %';
-  $('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
+  $('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
   for(const g of ['A','B']){
     $('#teams'+g).innerHTML=`<h2>Skupina ${g}</h2>
       <div class="row"><label>Název skupiny</label><input class="tn" data-g="${g}" data-gname value="${esc(S.groups[g].name)}"></div>
@@ -3138,6 +3200,7 @@ for(const [id,k,min,max] of [['sPer','periods',1,5],['sLen','len',1,60],['sOt','
 function applyLook(){document.body.classList.toggle('light',S.set.theme==='light');document.body.style.setProperty('--k',(S.set.fs||100)/100)}
 $('#sShot').onchange=e=>{S.set.mode=e.target.checked?'shot':'pen';S.set.cat='custom';save();renderAll()};
 $('#sPl').onchange=e=>{S.set.cat='custom';S.set.pl=Math.min(6,Math.max(2,+e.target.value||3));save();renderClock()};
+$('#sCourts').onchange=e=>{S.set.courts=+e.target.value===2?2:1;if(S.set.courts===1)setCourt(0);save();renderCourts();renderOver()};
 $('#sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
 $('#sAutoSec').onchange=e=>{S.set.autoSec=+e.target.value||30;save()};
 $('#sH2h').onchange=e=>{S.set.h2h=e.target.checked;save();renderTables();renderSelect()};
@@ -3159,7 +3222,7 @@ $('#bkLoad').onclick=()=>{
   if(!o||!o.set||!o.groups||!o.groups.A||!o.groups.B||!Array.isArray(o.matches)||!o.cur){$('#bkMsg').textContent='Tohle není platná záloha.';return}
   if(!b.dataset.sure){b.dataset.sure=1;b.textContent='Přepíše současná data – klikni znovu';setTimeout(()=>{delete b.dataset.sure;b.textContent='Načíst zálohu z pole'},4000);return}
   delete b.dataset.sure;b.textContent='Načíst zálohu z pole';
-  stop();Object.assign(C,o.cur);C.pen=C.pen||[];o.cur=C;o.playoff=o.playoff||[];S=o;undo=[];penKey='';
+  stopAll();o.playoff=o.playoff||[];S=o;ensureCourts();C=K()[Math.min(ci,nCourts()-1)];UNDO[0]=[];UNDO[1]=[];penKey='';
   save();applyLook();renderAll();loadDraft();$('#bkMsg').textContent='Záloha načtena ✔';
 };
 $('#sDouble').onchange=e=>{S.set.dbl=e.target.checked;S.set.custom=false;syncMatches();save();renderAll()};
@@ -3179,7 +3242,7 @@ document.addEventListener('click',e=>{
 $('#wipe').onclick=()=>{if(!$('#wipe').dataset.sure){$('#wipe').dataset.sure=1;$('#wipe').textContent='Opravdu? Klikni znovu';setTimeout(()=>{delete $('#wipe').dataset.sure;$('#wipe').textContent='Smazat všechny výsledky'},3000);return}
   S.matches.forEach(m=>m.hs=m.as=null);delete $('#wipe').dataset.sure;$('#wipe').textContent='Smazat všechny výsledky';save();renderAll()};
 $('#factory').onclick=()=>{if(!$('#factory').dataset.sure){$('#factory').dataset.sure=1;$('#factory').textContent='Opravdu? Klikni znovu';setTimeout(()=>{delete $('#factory').dataset.sure;$('#factory').textContent='Obnovit výchozí nastavení'},3000);return}
-  S=defaults();syncMatches();location.reload&&0;Object.assign(C,S.cur);S.cur=C;save();renderAll();loadMatch('')};
+  stopAll();S=defaults();ensureCourts();syncMatches();ci=0;C=S.cur;UNDO[0]=[];UNDO[1]=[];save();renderAll();loadMatch('')};
 
 /* ---------- záložky ---------- */
 function show(v){
@@ -3432,9 +3495,15 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
   }
   function tick(){
     if(!LIVE)return;
-    const dt=LIVE.run&&isFinite(off)?Math.max(0,Date.now()-LIVE.ts-off):0;
-    window.LIVEOK=true;C.mid=LIVE.mid||'';C.shot=LIVE.shot||null;C.hs=LIVE.hs|0;C.as=LIVE.as|0;C.h=LIVE.h||'';C.a=LIVE.a||'';C.per=LIVE.per||1;C.rem=Math.max(0,(LIVE.rem||0)-dt);
-    C.pen=(LIVE.pen||[]).map(p=>({...p,rem:p.rem-dt})).filter(p=>p.rem>0);
+    const el=isFinite(off)?Math.max(0,Date.now()-LIVE.ts-off):0;
+    const cs=LIVE.courts||[LIVE];
+    if(LIVE.courts)S.set.courts=cs.length;
+    const ks=K();
+    cs.forEach((L,i)=>{const c=ks[i],dt=L.run?el:0;
+      c.run=!!L.run;c.mid=L.mid||'';c.shot=L.shot||null;c.hs=L.hs|0;c.as=L.as|0;c.h=L.h||'';c.a=L.a||'';c.per=L.per||1;c.rem=Math.max(0,(L.rem||0)-dt);
+      c.pen=(L.pen||[]).map(p=>({...p,rem:p.rem-dt})).filter(p=>p.rem>0)});
+    window.LIVEOK=true;
+    if(MODE!=='control'){const w=Math.max(0,Math.min(cs.length-1,PIN?PIN-1:(LIVE.sel|0)));if(ks[w]!==C){ci=w;C=ks[w];penKey='';shotKey=''}}
     if(document.activeElement!==$('#nameH'))$('#nameH').value=C.h;
     $('#nameA').value=C.a;
     renderClock();
@@ -3457,7 +3526,7 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
     function qrSvg(t){const q=qrcode(0,'M');q.addData(t);q.make();return q.createSvgTag({cellSize:6,margin:16,scalable:true})}
     function setLinks(){
       const b=pubBase(),v=b?b+'?mode=view':'';
-      $('#lkView').value=v;$('#lkBoard').value=b?b+'?mode=view&board=1':'';$('#lkOvl').value=b?b+'?mode=overlay':'';
+      $('#lkView').value=v;$('#lkBoard').value=b?b+'?mode=view&board=1':'';$('#lkOvl').value=b?b+'?mode=overlay':'';$('#lkOvl1').value=b?b+'?mode=overlay&court=1':'';$('#lkOvl2').value=b?b+'?mode=overlay&court=2':'';$('#lkB1').value=b?b+'?mode=view&board=1&court=1':'';$('#lkB2').value=b?b+'?mode=view&board=1&court=2':'';
       $('#qrBox').innerHTML=v?qrSvg(v):'<span class="hint">Vyplň adresu aplikace.</span>';
       $('#qrBig').disabled=!v;
     }
@@ -3468,7 +3537,7 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
     $('#qrPrint').onclick=()=>{try{window.print()}catch(e){}};
     document.addEventListener('keydown',e=>{if(e.key==='Escape')$('#qrFull').hidden=true});
     setLinks();
-    ['#lkView','#lkBoard','#lkOvl'].forEach(i=>$(i).onclick=e=>e.target.select());
+    ['#lkView','#lkBoard','#lkOvl','#lkOvl1','#lkOvl2','#lkB1','#lkB2'].forEach(i=>$(i).onclick=e=>e.target.select());
     let TOK=null,RT=null;try{RT=localStorage.getItem('florbal-rt')}catch(e){}
     const msg=t=>$('#olMsg').textContent=t;
     async function refresh(){
@@ -3491,12 +3560,14 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
     let DEV;try{DEV=localStorage.getItem('florbal-dev')}catch(e){}
     if(!DEV){DEV=Math.random().toString(36).slice(2);try{localStorage.setItem('florbal-dev',DEV)}catch(e){}}
     let WHO='';try{WHO=localStorage.getItem('florbal-who')||''}catch(e){}
-    const liveObj=()=>({dev:DEV,who:WHO||'Rozhodčí',shot:C.shot||null,hs:C.hs,as:C.as,h:C.h,a:C.a,per:C.per,rem:Math.round(C.rem),run:!!timer,ts:Date.now(),pen:C.pen,mid:C.mid||''});
+    const lo=(c,i)=>({shot:c.shot||null,hs:c.hs,as:c.as,h:c.h,a:c.a,per:c.per,rem:Math.round(c.rem),run:!!TMR[i],pen:c.pen,mid:c.mid||''});
+    const liveObj=()=>{const n=nCourts(),k=K().slice(0,n),sel=Math.min(S.stream|0,n-1);
+      return {dev:DEV,who:WHO||'Rozhodčí',ts:Date.now(),sel,courts:k.map(lo),...lo(k[sel],sel)}};
     const stateObj=()=>({set:S.set,groups:S.groups,matches:S.matches,playoff:S.playoff,upd:Date.now()});
     let lt=null,st=null,online=false;
     async function pushLive(){try{await put('live',liveObj());setOnl('● online','ok')}catch(e){setOnl('● chyba spojení','err')}}
     async function pushState(){try{await put('state',stateObj());S.upd=Date.now()}catch(e){setOnl('● chyba spojení','err')}}
-    setInterval(()=>{if(online&&timer&&!standby)pushLive()},2000);
+    setInterval(()=>{if(online&&TMR.some(Boolean)&&!standby)pushLive()},2000);
     window.onSaved=()=>{
       if(!online||standby)return;
       clearTimeout(lt);lt=setTimeout(pushLive,150);
@@ -3504,7 +3575,7 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
     };
     function setStandby(on,who){
       standby=on;document.body.classList.toggle('standby',on);
-      if(on){cancelAuto();clearInterval(timer);timer=null;clearInterval(toTimer);$('#toBox').textContent='';
+      if(on){cancelAuto();stopAll();$('#toBox').textContent='';
         $('#sbTxt').textContent='👁 Ovládá: '+(who||'jiný rozhodčí')+' – toto zařízení jen sleduje.';setOnl('● sleduji','ok')}
       else setOnl('● online','ok');
       renderClock();
@@ -3526,7 +3597,7 @@ const h0=location.hash.slice(1);if(['timer','over','tables','sched','guide','set
       try{
         const [lv,st]=await Promise.all([J('live'),J('state')]);
         if(st){applyState(st);S.upd=st.upd}
-        if(lv){LIVE=lv;off=Infinity;tick();C.mid=lv.mid||''}
+        if(lv){LIVE=lv;off=Infinity;tick()}
         window.LIVEOK=false;setStandby(false);renderAll();
         msg('Ovládání převzato.');pushLive();pushState();
       }catch(e){msg('Převzetí se nezdařilo, zkus to znovu.')}
