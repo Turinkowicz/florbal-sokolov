@@ -388,7 +388,7 @@ body.tabule .team .lgb{height:clamp(60px,16vh,220px)}
 </section>
 
 <section class="view" id="v-over">
-  <div class="card" id="ovWatch"><div class="row"><label>Sledovat zápas</label><select id="watchSel" style="flex:1;min-width:180px"></select><a class="btn primary" id="ytBtn" target="_blank" rel="noopener" hidden>▶ Sledovat na YouTube</a></div><div id="watchBox"></div></div>
+  <div class="card" id="ovWatch"><div class="row"><label>Sledovat zápas</label><select id="watchSel" style="flex:1;min-width:180px"></select><a class="btn primary" id="ytBtn" target="_blank" rel="noopener">▶ Sledovat na YouTube</a></div><div id="watchBox"></div></div>
   <div id="ovNow"></div>
   <div class="card"><div class="row"><label>Můj tým</label><select id="favSel"></select></div><div id="ovFav"></div></div>
   <div class="card"><div class="chips" id="ovChips"><button data-f="all" class="on">Vše</button><button data-f="next">Nadcházející</button><button data-f="done">Odehrané</button><button data-f="fav">Můj tým</button></div><div id="ovList"></div></div>
@@ -3318,7 +3318,7 @@ let watchId='';try{watchId=localStorage.getItem('florbal-watch')||''}catch(e){}
 function renderWatch(){
   const sel=$('#watchSel');if(!sel)return;
   const ms=ovSorted(),yt=(S.set&&S.set.yt)||'';
-  const yb=$('#ytBtn');if(yb){yb.hidden=!/^https?:\/\//i.test(yt);yb.href=yt||'#'}
+  const yb=$('#ytBtn');if(yb){const ok=/^https?:\/\//i.test(yt);ok?yb.href=yt:yb.removeAttribute('href');yb.style.opacity=ok?'':'.45';yb.title=ok?'':'Odkaz na stream zatím není nastavený (Nastavení → YouTube stream)';yb.onclick=ok?null:e=>{e.preventDefault();alert('Odkaz na YouTube stream zatím není nastavený. Pořadatel ho zadá v Nastavení → YouTube stream.')}}
   const sig=ms.map(m=>m.id+'|'+m.t+'|'+mTeams(m).join('/')).join('~');
   if(sel.dataset.sig!==sig){
     sel.innerHTML='<option value="">Automaticky (živý / další zápas)</option>'+ms.map(m=>{const [h,a]=mTeams(m);return `<option value="${m.id}">${m.t?esc(m.t)+' · ':''}${esc(h)} – ${esc(a)}</option>`}).join('');
