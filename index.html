@@ -400,6 +400,7 @@ body.tabule .team .lgb{height:clamp(60px,16vh,220px)}
     <h2>Rozpis utkání</h2>
     <p class="hint">Nahraj PDF s rozpisem (nebo vlož text níže). Aplikace z něj vyčte čas, skupinu a týmy; pak vše můžeš upravit a potvrdit tlačítkem <b>Použít rozpis</b>. PDF se nikam neodesílá, zpracuje se v tvém prohlížeči.</p>
     <div class="row"><input type="file" id="pdfFile" accept="application/pdf,.pdf"><span id="pdfMsg" class="hint"></span></div>
+    <div class="row" style="margin-top:8px"><input type="url" id="urlIn" placeholder="…nebo vlož odkaz na rozpis (PDF nebo webová stránka)" style="flex:1;min-width:220px;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px"><button class="btn" id="urlGo">🔗 Načíst z odkazu</button></div>
     <details style="margin-top:8px"><summary class="hint" style="cursor:pointer">Nebo vložit text rozpisu</summary>
       <textarea id="pasteTxt" rows="6" style="width:100%;margin-top:8px;font:14px ui-monospace,monospace;background:var(--bg);color:var(--text);border:1px solid var(--line);border-radius:8px;padding:8px" placeholder="Skupina A&#10;9:00  Tým 1 - Tým 2&#10;9:20  Tým 3 - Tým 4&#10;Skupina B&#10;9:40  Tým 5 - Tým 6"></textarea>
       <button class="btn sm" id="pasteGo" style="margin-top:6px">Zpracovat text</button></details>
@@ -3646,6 +3647,43 @@ $('#pdfFile').onchange=async e=>{
   }
   e.target.value='';
 };
+async function fetchUrlBuf(u){
+  const tries=[u,'https://api.allorigins.win/raw?url='+encodeURIComponent(u)];
+  let last;
+  for(let i=0;i<tries.length;i++){
+    try{
+      const r=await fetch(tries[i]);if(!r.ok)throw new Error('HTTP '+r.status);
+      return {buf:await r.arrayBuffer(),proxy:i>0,ct:r.headers.get('content-type')||''};
+    }catch(e){last=e}
+  }
+  throw last||new Error('fetch');
+}
+function htmlToText(h){
+  const d=new DOMParser().parseFromString(h,'text/html');
+  d.querySelectorAll('script,style,noscript').forEach(n=>n.remove());
+  d.querySelectorAll('br').forEach(n=>n.replaceWith('\n'));
+  d.querySelectorAll('td,th').forEach(n=>n.append(' '));
+  d.querySelectorAll('tr,p,div,li,h1,h2,h3,h4,h5,h6,table').forEach(n=>n.append('\n'));
+  return (d.body.textContent||'').replace(/[ \t\u00a0]+/g,' ').replace(/ *\n */g,'\n').replace(/\n{2,}/g,'\n').trim();
+}
+$('#urlGo').onclick=async()=>{
+  let u=$('#urlIn').value.trim();if(!u)return;
+  if(!/^https?:\/\//i.test(u))u='https://'+u;
+  const m=$('#pdfMsg');m.textContent='Stahuji…';
+  try{
+    const {buf,proxy,ct}=await fetchUrlBuf(u);
+    const isPdf=new TextDecoder().decode(buf.slice(0,5))==='%PDF-'||/pdf/i.test(ct);
+    const txt=isPdf?await pdfText(buf):htmlToText(new TextDecoder('utf-8').decode(buf));
+    if(!txt.trim()){m.textContent='Na odkazu není čitelný text. Zkopíruj rozpis a vlož ho jako text.';return}
+    $('#pasteTxt').value=txt;
+    showParsed(parseSchedule(txt),isPdf?'z PDF odkazu':'z webové stránky');
+    if(proxy)m.textContent+=' (stáženo přes veřejný proxy, web neumožňuje přímé načtení)';
+  }catch(err){
+    m.textContent='Odkaz se nepodařilo načíst'+(err.message==='lib'?' (nelze načíst knihovnu PDF)':'')+'. Stáhni soubor a nahraj ho, nebo zkopíruj text a vlož ho do pole „Vložit text rozpisu“.';
+    document.querySelector('#v-sched details').open=true;
+  }
+};
+$('#urlIn').addEventListener('keydown',e=>{if(e.key==='Enter')$('#urlGo').click()});
 function renderPoEditor(){
   $('#poRows').innerHTML=S.playoff.map((m,i)=>`<tr data-i="${i}"><td><input class="tt" data-pf="t" value="${esc(m.t||'')}" placeholder="12:20" style="width:78px;text-align:center"></td>
     <td><input type="number" min="1" max="20" data-pf="r" value="${m.r}" style="width:70px;text-align:center"></td><td class="t">${poLabel(m.r)}</td>
