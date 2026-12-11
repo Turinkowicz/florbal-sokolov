@@ -428,6 +428,7 @@ body.m-overlay #oil.on{display:block;position:fixed;left:50%;top:46%;transform:t
       <div id="prList" class="hint"></div>
       <p class="hint">Předvolba uloží počet třetin, délku třetiny, prodloužení, počet hráčů a vyloučení / nájezd. Najdeš ji v nabídce kategorie nad časomírou.</p>
       <div class="row"><label>Hráčů v poli</label><input type="number" id="sPl" min="2" max="6"><span class="hint">3 u „3+1“, 5 u „5+1“; pro údaj „3 na 2“</span></div>
+      <div class="row"><label>Datum turnaje</label><input type="date" id="sDate" style="width:auto"><span class="hint">odpočty „za N min“ se počítají k tomuto dni</span></div>
       <div class="row"><label>Počet hřišť</label><select id="sCourts" style="width:auto"><option value="1">1 hřiště</option><option value="2">2 hřiště (dva zápasy najednou)</option></select></div>
       <div class="row"><label>Konec zápasu</label><label style="min-width:0"><input type="checkbox" id="sAuto" style="width:auto"> automaticky uložit výsledek a načíst další zápas za <select id="sAutoSec" style="width:auto"><option>10</option><option>15</option><option>30</option><option>45</option><option>60</option></select> s (jde zrušit)</label></div>
       <div class="row"><label>Při shodě bodů</label><label style="min-width:0"><input type="checkbox" id="sH2h" style="width:auto"> rozhodují vzájemné zápasy</label></div>
@@ -3003,8 +3004,8 @@ function renderInterlude(mode){
   const nx=cm&&cm.hs==null?cm:nextFor(ci);
   let nh='';
   if(nx){
-    const [h,a]=cm===nx?[C.h,C.a]:mTeams(nx),t=toMin(nx.t),diff=t==null?null:t-nowM;
-    const cd=diff==null?'':diff>0?`za ${diff} min`:'začíná brzy';
+    const [h,a]=cm===nx?[C.h,C.a]:mTeams(nx),w=whenInfo(nx.t);
+    const cd=!w?'':w.late||(w.sameDay&&w.diff===0)?'začíná brzy':w.txt;
     nh=`<div class="hd">Příští zápas${nCourts()===2?' · hřiště '+(ci+1):''}</div><div class="nx">${esc(h)}<br>${esc(a)}<small>${nx.t?esc(nx.t)+' · ':''}${isPo(nx)?poLabel(nx.r):esc(S.groups[nx.g].name)}${cd?` · <span class="cd">${cd}</span>`:''}</small></div>`;
   }else nh='<div class="hd">Turnaj</div><div class="nx">Všechny zápasy odehrány<small>Děkujeme za účast</small></div>';
   const done=ovSorted().filter(m=>m.hs!=null).slice(-4).reverse();
@@ -3162,6 +3163,25 @@ $('#to').onclick=()=>{
 /* další zápas a zpoždění */
 const toMin=t=>{const m=/^(\d{1,2})[:.](\d{2})/.exec((t||'').trim());return m?+m[1]*60+ +m[2]:null};
 const fromMin=k=>{k=((k%1440)+1440)%1440;return String(Math.floor(k/60)).padStart(2,'0')+':'+String(k%60).padStart(2,'0')};
+/* čas do zápasu s ohledem na datum turnaje (Nastavení → Datum turnaje) */
+function whenInfo(t){
+  const tm=toMin(t);if(tm==null)return null;
+  const now=new Date(),ds=S.set.date;let diff,day=0,dd='';
+  if(ds&&/^\d{4}-\d{2}-\d{2}$/.test(ds)){
+    const [y,mo,d]=ds.split('-').map(Number);
+    diff=Math.round((new Date(y,mo-1,d,Math.floor(tm/60),tm%60)-now)/60000);
+    day=Math.round((new Date(y,mo-1,d)-new Date(now.getFullYear(),now.getMonth(),now.getDate()))/864e5);
+    dd=`${d}. ${mo}.`;
+  }else diff=tm-(now.getHours()*60+now.getMinutes());
+  const late=diff<0&&day===0;
+  let txt='';
+  if(diff>=0){
+    if(day===0)txt=diff>=120?`za ${Math.floor(diff/60)} h ${diff%60} min`:`za ${diff} min`;
+    else if(day===1)txt=`zítra v ${t}`;
+    else txt=`${dd} v ${t}`;
+  }
+  return {diff,txt,late,sameDay:day===0};
+}
 function matchLabel(m){return isPo(m)?`${poLabel(m.r)}: ${poNames(m).join(' – ')}`:`${tName(m.g,m.h)} – ${tName(m.g,m.a)}`}
 /* správný další zápas pro dané hřiště: nehraje se, nevysílá se jinde a tým nehraje na druhém hřišti */
 function nextFor(i){
@@ -3177,11 +3197,12 @@ function renderNext(){
   const box=$('#nextBox');if(!box)return;
   const nx=nextFor(ci);
   if(!nx){box.innerHTML='';box.className='next';return}
-  const d=new Date(),t=toMin(nx.t),diff=t==null?null:t-(d.getHours()*60+d.getMinutes());
-  box.className='next'+(diff!=null&&diff<0?' late':'');
-  box.innerHTML=`${nCourts()===2?`Další zápas pro hřiště ${ci+1}`:'Další zápas'}: ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(matchLabel(nx))}${diff==null?'':` · <b>${diff>=0?`za ${diff} min`:`mělo začít před ${-diff} min`}</b>`}
+  const w=whenInfo(nx.t);
+  box.className='next'+(w&&w.late?' late':'');
+  const wt=!w?'':w.late?`mělo začít před ${-w.diff} min`:w.txt;
+  box.innerHTML=`${nCourts()===2?`Další zápas pro hřiště ${ci+1}`:'Další zápas'}: ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(matchLabel(nx))}${wt?` · <b>${wt}</b>`:''}
     <button class="btn sm primary" data-loadnext="${nx.id}">Načíst</button>
-    ${diff==null?'':`<button class="btn sm" data-shift="-5">−5 min</button><button class="btn sm" data-shift="5">+5 min</button><button class="btn sm" data-shift="${diff<0?-diff:0}" ${diff<0?'':'hidden'}>Posunout rozpis na teď</button>`}`;
+    ${w&&w.sameDay?`<button class="btn sm" data-shift="-5">−5 min</button><button class="btn sm" data-shift="5">+5 min</button><button class="btn sm" data-shift="${w.late?-w.diff:0}" ${w.late?'':'hidden'}>Posunout rozpis na teď</button>`:''}`;
 }
 document.addEventListener('click',e=>{const id=e.target.dataset&&e.target.dataset.loadnext;if(id&&!standby)loadMatch(id)});
 function shiftTimes(d){
@@ -3234,8 +3255,8 @@ function renderOver(){
     fh=`<div><b>${esc(fav.name)}</b> · ${esc(S.groups[fav.g].name)}: <b>${i+1}. místo</b> · ${x.b} b · skóre ${x.gf}:${x.ga} · odehráno ${x.z}</div>`;
     const nx=ms.find(m=>m.hs==null&&involves(m));
     if(nx){
-      const t=toMin(nx.t),diff=t==null?null:t-nowM,[h,a]=mTeams(nx),isLive=liveKnown()&&courtOf(nx)>=0;
-      fh+=`<div class="ovnext">${isLive?'<b>Právě se hraje:</b>':'Další zápas:'} ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(h)} – ${esc(a)}${isLive||diff==null?'':diff>=0?` · <b>za ${diff} min</b>`:` · <b class="late">mělo začít před ${-diff} min</b>`}</div>`;
+      const w=whenInfo(nx.t),[h,a]=mTeams(nx),isLive=liveKnown()&&courtOf(nx)>=0;
+      fh+=`<div class="ovnext">${isLive?'<b>Právě se hraje:</b>':'Další zápas:'} ${nx.t?`<b>${esc(nx.t)}</b> `:''}${esc(h)} – ${esc(a)}${isLive||!w?'':w.late?` · <b class="late">mělo začít před ${-w.diff} min</b>`:w.txt?` · <b>${w.txt}</b>`:''}</div>`;
     }else fh+='<div class="ovnext">Všechny zápasy týmu jsou odehrané 🎉</div>';
   }else fh='<p class="hint">Vyber svůj tým – ukážeme jeho další zápas a zvýrazníme ho v rozpisu. Volba se zapamatuje v tomto telefonu.</p>';
   $('#ovFav').innerHTML=fh;
@@ -3326,7 +3347,7 @@ function renderSetup(){
   const s=S.set;
   $('#sPer').value=s.periods;$('#sLen').value=s.len;$('#sOt').value=s.ot;
   $('#sPl').value=PL();$('#sShot').checked=s.mode==='shot';$('#sH2h').checked=s.h2h!==false;$('#sSnd').value=s.snd||'horn';$('#sVol').value=s.vol??80;$('#sVolV').textContent=(s.vol??80)+' %';$('#sTheme').value=s.theme||'dark';$('#sFs').value=s.fs||100;$('#sFsV').textContent=(s.fs||100)+' %';
-  $('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
+  $('#sDate').value=s.date||'';$('#sCourts').value=s.courts===2?'2':'1';$('#sAuto').checked=s.auto!==false;$('#sAutoSec').value=s.autoSec||30;$('#sW').value=s.w;$('#sD').value=s.d;$('#sL').value=s.l;$('#sDouble').checked=s.dbl;
   for(const g of ['A','B']){
     $('#teams'+g).innerHTML=`<h2>Skupina ${g}</h2>
       <div class="row"><label>Název skupiny</label><input class="tn" data-g="${g}" data-gname value="${esc(S.groups[g].name)}"></div>
@@ -3341,6 +3362,7 @@ for(const [id,k,min,max] of [['sPer','periods',1,5],['sLen','len',1,60],['sOt','
 function applyLook(){document.body.classList.toggle('light',S.set.theme==='light');document.body.style.setProperty('--k',(S.set.fs||100)/100)}
 $('#sShot').onchange=e=>{S.set.mode=e.target.checked?'shot':'pen';S.set.cat='custom';save();renderAll()};
 $('#sPl').onchange=e=>{S.set.cat='custom';S.set.pl=Math.min(6,Math.max(2,+e.target.value||3));save();renderClock()};
+$('#sDate').onchange=e=>{S.set.date=e.target.value||'';save();renderNext();renderOver()};
 $('#sCourts').onchange=e=>{S.set.courts=+e.target.value===2?2:1;if(S.set.courts===1)setCourt(0);save();renderCourts();renderOver()};
 $('#sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
 $('#sAutoSec').onchange=e=>{S.set.autoSec=+e.target.value||30;save()};
@@ -3448,7 +3470,7 @@ $('#applyDraft').onclick=()=>{
   }
   const idOf=(g,n)=>S.groups[g].teams.find(t=>t.name.toLowerCase()===n.trim().toLowerCase()).id;
   S.matches=rows.map(r=>({id:r.id||rid(),g:r.g,h:idOf(r.g,r.h),a:idOf(r.g,r.a),t:r.t.trim(),hs:r.hs,as:r.as}));
-  S.set.custom=true;if(pendingPo){genPlayoff(pendingPo);pendingPo=null}syncMatches();save();renderAll();loadDraft();renderPoEditor();
+  S.set.custom=true;if(pendingDate){S.set.date=pendingDate;pendingDate=null}if(pendingPo){genPlayoff(pendingPo);pendingPo=null}syncMatches();save();renderAll();loadDraft();renderPoEditor();
   $('#pdfMsg').textContent='Rozpis použit ✔ ('+S.matches.length+' zápasů)';
 };
 function parseSchedule(text){
@@ -3499,11 +3521,13 @@ function parseSchedule(text){
   }
   return {rows:out,gFound:gFound||auto,auto,empties};
 }
-let pendingPo=null;
+let pendingPo=null,pendingDate=null;
 function showParsed(res,src){
   if(!res.rows.length){$('#pdfMsg').textContent='Nepodařilo se najít žádné zápasy. Zkus vložit text ručně (níže) nebo zápasy přidej tlačítkem „+ zápas“.';return}
   draft=res.rows;dirty=true;pendingPo=res.empties.length?res.empties:null;renderDraft();
+  pendingDate=null;{const ds=[...($('#pasteTxt').value.matchAll(/(\d{1,2})\.\s*(\d{1,2})\.\s*(20\d{2})/g))].map(m=>`${m[3]}-${String(m[2]).padStart(2,'0')}-${String(m[1]).padStart(2,'0')}`).filter(x=>x>='2020-01-01'&&x<='2099-12-31'&&!isNaN(new Date(x)));if(ds.length)pendingDate=ds.sort().pop()}
   $('#pdfMsg').textContent=`Nalezeno ${res.rows.length} zápasů (${src}). ${res.empties.length?` Našel jsem i ${res.empties.length} zápasů bez týmů na konci – použiju je jako zápasy o umístění.`:''} Zkontroluj skupiny${res.auto?' (rozdělil jsem je podle toho, kdo s kým hraje)':res.gFound?'':' – v textu nebyly nalezeny, všechny jsou v A'} a klikni na „Použít rozpis“.`;
+  if(pendingDate)$('#pdfMsg').textContent+=` Datum turnaje: ${pendingDate.split('-').reverse().map(Number).join('. ')}. (po použití rozpisu se nastaví, zkontroluj v Nastavení).`;
 }
 $('#pasteGo').onclick=()=>showParsed(parseSchedule($('#pasteTxt').value),'z textu');
 let pdfLoad=null;
