@@ -3135,7 +3135,15 @@ function renderClock(){renderPens();renderIce();renderShot();renderLogosBoard();
   renderCourts();renderOverNow();
 }
 let AC=null;
-function audioOn(){try{AC=AC||new (window.AudioContext||window.webkitAudioContext)();if(AC.state==='suspended')AC.resume()}catch(e){}}
+function audioOn(){try{
+  if(!AC){AC=new (window.AudioContext||window.webkitAudioContext)({latencyHint:'interactive'});
+    AC.onstatechange=()=>{if(AC.state!=='running')try{AC.resume()}catch(e){}}}
+  if(AC.state!=='running')AC.resume();
+  if(!AC._warm&&AC.state==='running'){AC._warm=1;const b=AC.createBuffer(1,1,22050),s=AC.createBufferSource();s.buffer=b;s.connect(AC.destination);s.start(0)} // probudí zvukový výstup, ať siréna nemá zpoždění
+}catch(e){}}
+// odemknutí zvuku při jakémkoli prvním dotyku/klávese – prohlížeč jinak zvuk spuštěný časovačem tiše zablokuje
+['pointerdown','touchstart','keydown','click'].forEach(ev=>addEventListener(ev,()=>{audioOn()},{passive:true,capture:true}));
+document.addEventListener('visibilitychange',()=>{if(!document.hidden)audioOn()});
 function tone(type,f0,f1,t0,dur,vol){
   const o=AC.createOscillator(),g=AC.createGain(),t=AC.currentTime+t0;
   o.type=type;o.frequency.setValueAtTime(f0,t);if(f1)o.frequency.linearRampToValueAtTime(f1,t+dur);
@@ -3145,6 +3153,12 @@ function tone(type,f0,f1,t0,dur,vol){
 }
 function beep(kind){
   try{audioOn();if(!AC)return;kind=kind||S.set.snd||'horn';
+    if(AC.state!=='running'){AC.resume().then(()=>playBeep(kind)).catch(()=>{});return}
+    playBeep(kind);
+  }catch(e){}
+}
+function playBeep(kind){
+  try{
     const v=((S.set.vol??80)/100)*0.35;
     if(kind==='beep')tone('square',520,0,0,1.4,v);
     else if(kind==='triple')for(let i=0;i<3;i++)tone('square',880,0,i*0.5,0.35,v);
@@ -3168,7 +3182,7 @@ function startCourt(i){
   TMR[i]=setInterval(()=>{
     const n=performance.now(),d=n-last;c.rem-=d;last=n;
     c.pen.forEach(p=>p.rem-=d);c.pen=c.pen.filter(p=>p.rem>0);
-    if(c.rem<=0){c.rem=0;clearInterval(TMR[i]);TMR[i]=null;save();beep();if(c===C)checkAuto()}
+    if(c.rem<=0){c.rem=0;clearInterval(TMR[i]);TMR[i]=null;beep();save();if(c===C)checkAuto()}
     if(c===C)renderClock();else renderCourts();
   },100);
 }
@@ -3485,7 +3499,7 @@ $('#sCourts').onchange=e=>{S.set.courts=+e.target.value===2?2:1;if(S.set.courts=
 $('#sAuto').onchange=e=>{S.set.auto=e.target.checked;save()};
 $('#sAutoSec').onchange=e=>{S.set.autoSec=+e.target.value||30;save()};
 $('#sH2h').onchange=e=>{S.set.h2h=e.target.checked;save();renderTables();renderSelect()};
-$('#sSnd').onchange=e=>{S.set.snd=e.target.value;save();beep()};
+$('#sSnd').onchange=e=>{S.set.snd=e.target.value;beep();save()};
 $('#sTest').onclick=()=>beep();
 $('#sVol').oninput=e=>{S.set.vol=+e.target.value;$('#sVolV').textContent=e.target.value+' %';save()};
 $('#sVol').onchange=()=>beep();
